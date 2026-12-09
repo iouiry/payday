@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Bar as RBar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { db, saveSettings } from '../db';
 import { useMoney, useSettings } from '../hooks';
-import { Card, DeleteButton, Empty, Field, PageHead } from '../components/ui';
+import { Amount, Card, DeleteButton, Empty, Field, PageHead, Stat } from '../components/ui';
 import { addDays, niceDate, today, weekStart } from '../lib/dates';
 import { round2, sum } from '../lib/money';
 
@@ -43,21 +43,18 @@ export default function HoursPage() {
     <>
       <PageHead title="Work hours" sub={`Goal: ${s.hoursTarget} h a week at ${money(s.hourlyRate)}/h. Missed hours are money left on the table.`} />
       <div className="stats stats-3">
-        <section className="card stat">
-          <h2 className="stat-label">Average week</h2>
-          <p className="stat-value">{avg} h</p>
-        </section>
-        <section className="card stat">
-          <h2 className="stat-label">Hours missed</h2>
-          <p className="stat-value">{totalMissed} h</p>
-        </section>
-        <section className="card stat">
-          <h2 className="stat-label">Money left on the table</h2>
-          <p className="stat-value neg">{money(totalLost)}</p>
-        </section>
+        <Stat icon="hours" label="Average week">
+          <p className="value">{avg} h</p>
+        </Stat>
+        <Stat icon="hours" label="Hours missed">
+          <p className="value">{totalMissed} h</p>
+        </Stat>
+        <Stat icon="hours" label="Money left on the table">
+          <p className="value neg"><Amount value={totalLost} /></p>
+        </Stat>
       </div>
       <div className="grid-2">
-        <Card title="Log a week">
+        <Card title="Log a week" icon="plus">
           <form onSubmit={submit} className="form-grid" noValidate>
             <Field label="Any day in the week" htmlFor="h-w" hint={`Week starting ${niceDate(weekStart(week))}`}>
               <input id="h-w" type="date" value={week} onChange={(e) => setWeek(e.target.value)} />
@@ -71,7 +68,7 @@ export default function HoursPage() {
               </p>
             )}
             <div className="form-actions">
-              <button className="btn btn-primary" type="submit">
+              <button className="btn btn-primary btn-plus" type="submit">
                 Log
               </button>
             </div>
@@ -88,7 +85,7 @@ export default function HoursPage() {
             </div>
           </details>
         </Card>
-        <Card title="Recent weeks">
+        <Card title="Recent weeks" icon="hours">
           {chart.length ? (
             <div className="chart" role="img" aria-label="Bar chart of hours worked per week">
               <ResponsiveContainer width="100%" height={220}>
@@ -108,7 +105,7 @@ export default function HoursPage() {
         </Card>
       </div>
       {weeks.length > 0 && (
-        <Card title="All weeks">
+        <Card title="All weeks" icon="activity">
           <ul className="list">
             {weeks.map((w) => (
               <li key={w.id} className="list-row">

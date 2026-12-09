@@ -113,7 +113,7 @@ export default function WishlistPage() {
           </>
         }
       />
-      <Card title="Add something">
+      <Card title="Add something" icon="plus">
         <form onSubmit={submit} className="form-row" noValidate>
           <Field label="What" htmlFor="w-n">
             <input id="w-n" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
@@ -139,7 +139,7 @@ export default function WishlistPage() {
           </Field>
           {photo && <img className="thumb" src={photo} alt="Chosen photo" />}
           <div className="form-actions">
-            <button className="btn btn-primary" type="submit">
+            <button className="btn btn-primary btn-plus" type="submit">
               Add
             </button>
           </div>

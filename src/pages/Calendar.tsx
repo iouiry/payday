@@ -46,6 +46,7 @@ export default function CalendarPage() {
     <>
       <PageHead title="Calendar" sub="Bills by date, and when the next payment should come." />
       <Card
+        icon="calendar"
         title={monthLabel(first.slice(0, 7))}
         action={
           <div className="seg-btns">
@@ -84,7 +85,7 @@ export default function CalendarPage() {
           <span className="cal-dot dot-bill" /> bill <span className="cal-dot dot-paid" /> payment received <span className="cal-dot dot-payday" /> predicted payday
         </p>
       </Card>
-      <Card title="This month, by date">
+      <Card title="This month, by date" icon="log">
         {items.length === 0 ? (
           <Empty>
             Nothing this month. Add your bills on the <Link to="/subscriptions">Subscriptions</Link> page.

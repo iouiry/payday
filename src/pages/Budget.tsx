@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { db } from '../db';
 import { useAll, useMoney, useSettings } from '../hooks';
-import { Bar, CategorySelect, Card, DeleteButton, Empty, PageHead, parseAmount } from '../components/ui';
+import { Amount, Bar, CategorySelect, Card, DeleteButton, Empty, PageHead, parseAmount, Stat } from '../components/ui';
 import { CATEGORIES, categoryEmoji, categoryLabel } from '../lib/categories';
 import { niceDate, today } from '../lib/dates';
 import { byCategory, currentIncome, sum } from '../lib/money';
@@ -54,21 +54,18 @@ export default function BudgetPage() {
         }
       />
       <div className="stats stats-3">
-        <section className="card stat">
-          <h2 className="stat-label">Planned</h2>
-          <p className="stat-value">{money(totalPlanned)}</p>
+        <Stat icon="budget" label="Planned">
+          <p className="value"><Amount value={totalPlanned} /></p>
           {s.monthlyBudget > 0 && <p className="muted small">You wanted to live on {money(s.monthlyBudget)} per payday</p>}
-        </section>
-        <section className="card stat">
-          <h2 className="stat-label">Spent</h2>
-          <p className="stat-value">{money(totalSpent)}</p>
-        </section>
-        <section className="card stat">
-          <h2 className="stat-label">Left in the plan</h2>
-          <p className={`stat-value ${totalPlanned - totalSpent < 0 ? 'neg' : 'accent'}`}>{money(totalPlanned - totalSpent)}</p>
-        </section>
+        </Stat>
+        <Stat icon="budget" label="Spent">
+          <p className="value"><Amount value={totalSpent} /></p>
+        </Stat>
+        <Stat icon="budget" label="Left in the plan">
+          <p className={`value ${totalPlanned - totalSpent < 0 ? 'neg' : 'accent'}`}><Amount value={totalPlanned - totalSpent} /></p>
+        </Stat>
       </div>
-      <Card title="By category">
+      <Card title="By category" icon="budget">
         {cats.length === 0 && <Empty>No plans yet. Add a category below. You don't have to plan every category.</Empty>}
         <ul className="list">
           {cats.map((c) => {
@@ -111,7 +108,7 @@ export default function BudgetPage() {
             <CategorySelect id="b-new" value={unplanned.some((u) => u.id === newCat) ? newCat : unplanned[0].id} onChange={setNewCat} />
             <button
               type="button"
-              className="btn btn-soft"
+              className="btn btn-soft btn-plus"
               onClick={() => {
                 const c = unplanned.some((u) => u.id === newCat) ? newCat : unplanned[0].id;
                 db.budgets.put({ category: c, planned: 0 });

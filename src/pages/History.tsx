@@ -25,7 +25,7 @@ export default function HistoryPage() {
         <Empty>Your months will show up here once you add income or spending.</Empty>
       ) : (
         <>
-          <Card title="Last 12 months">
+          <Card title="Last 12 months" icon="history">
             <div className="chart" role="img" aria-label="Bar chart of income, spending and money lent per month">
               <ResponsiveContainer width="100%" height={260}>
                 <BarChart data={chart} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
@@ -45,7 +45,7 @@ export default function HistoryPage() {
               </ResponsiveContainer>
             </div>
           </Card>
-          <Card title="Every month">
+          <Card title="Every month" icon="calendar">
             <div className="table-wrap">
               <table className="table">
                 <thead>

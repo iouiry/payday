@@ -39,6 +39,7 @@ export function defaultSettings(): Settings {
   return {
     id: 'app',
     setupDone: false,
+    name: '',
     currency: guessCurrency(),
     typicalIncome: 0,
     incomePattern: 'irregular',
@@ -46,7 +47,7 @@ export function defaultSettings(): Settings {
     monthlyBudget: 0,
     startingBalance: 0,
     startingDate: today(),
-    theme: window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+    theme: 'light',
     hoursEnabled: false,
     hoursTarget: 40,
     hourlyRate: 0,

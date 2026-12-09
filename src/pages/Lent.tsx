@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { db } from '../db';
 import { useMoney } from '../hooks';
 import type { Loan } from '../types';
-import { Bar, Card, DeleteButton, Empty, Field, PageHead, parseAmount } from '../components/ui';
+import { Amount, Bar, Card, DeleteButton, Empty, Field, PageHead, parseAmount, Stat } from '../components/ui';
 import { niceDate, today } from '../lib/dates';
 import { round2, sum } from '../lib/money';
 
@@ -93,21 +93,18 @@ export default function LentPage() {
     <>
       <PageHead title="Money lent" sub="Money you lent is not spending: it should come back. It still leaves your pocket, so it counts against what's left of your income." />
       <div className="stats stats-3">
-        <section className="card stat">
-          <h2 className="stat-label">Still owed to you</h2>
-          <p className="stat-value accent">{money(owed)}</p>
-        </section>
-        <section className="card stat">
-          <h2 className="stat-label">People</h2>
-          <p className="stat-value">{people.size}</p>
+        <Stat icon="lent" label="Still owed to you">
+          <p className="value accent"><Amount value={owed} /></p>
+        </Stat>
+        <Stat icon="lent" label="People">
+          <p className="value">{people.size}</p>
           <p className="muted small">{[...people.entries()].map(([p, a]) => `${p}: ${money(a)}`).join(' · ')}</p>
-        </section>
-        <section className="card stat">
-          <h2 className="stat-label">Paid back so far</h2>
-          <p className="stat-value">{money(sum(loans.map((l) => l.repaid)))}</p>
-        </section>
+        </Stat>
+        <Stat icon="lent" label="Paid back so far">
+          <p className="value"><Amount value={sum(loans.map((l) => l.repaid))} /></p>
+        </Stat>
       </div>
-      <Card title="Lent something?">
+      <Card title="Lent something?" icon="plus">
         <form onSubmit={submit} className="form-row" noValidate>
           <Field label="To whom" htmlFor="l-p">
             <input id="l-p" value={person} maxLength={40} onChange={(e) => setPerson(e.target.value)} />
@@ -122,7 +119,7 @@ export default function LentPage() {
             <input id="l-n" value={note} maxLength={80} onChange={(e) => setNote(e.target.value)} />
           </Field>
           <div className="form-actions">
-            <button className="btn btn-primary" type="submit">
+            <button className="btn btn-primary btn-plus" type="submit">
               Add
             </button>
           </div>
@@ -133,10 +130,9 @@ export default function LentPage() {
           </p>
         )}
       </Card>
-      <Card title={`Open (${open.length})`}>{open.length ? <ul className="list">{open.map(row)}</ul> : <Empty>Nobody owes you anything right now.</Empty>}</Card>
+      <Card icon="lent" title={`Open (${open.length})`}>{open.length ? <ul className="list">{open.map(row)}</ul> : <Empty>Nobody owes you anything right now.</Empty>}</Card>
       {paid.length > 0 && (
-        <Card
-          title={`Paid back (${paid.length})`}
+        <Card icon="lent" title={`Paid back (${paid.length})`}
           action={
             <button type="button" className="btn btn-ghost btn-sm" aria-expanded={showPaid} onClick={() => setShowPaid(!showPaid)}>
               {showPaid ? 'Hide' : 'Show'}

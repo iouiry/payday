@@ -6,6 +6,7 @@ export type IncomePattern = 'fixed' | 'irregular';
 export interface Settings {
   id: 'app';
   setupDone: boolean;
+  name: string; // optional, for the "Hello, …" greeting
   currency: string; // ISO 4217 code, e.g. "EUR", "MAD", "USD"
   typicalIncome: number;
   incomePattern: IncomePattern;

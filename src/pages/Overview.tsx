@@ -2,10 +2,10 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import { db } from '../db';
 import { useAll, useMoney, useSettings } from '../hooks';
-import { Bar, Card, Empty, PageHead } from '../components/ui';
+import { Amount, Bar, Card, Empty, PageHead, Stat } from '../components/ui';
 import { categoryEmoji, categoryLabel } from '../lib/categories';
 import { daysBetween, niceDate, today } from '../lib/dates';
-import { balance, billsDueBefore, byCategory, currentIncome, dailyPace, predictNextPayday } from '../lib/money';
+import { balance, billsDueBefore, byCategory, currentIncome, dailyPace, nextCharge, predictNextPayday, round2 } from '../lib/money';
 
 export default function Overview() {
   const s = useSettings();
@@ -18,135 +18,166 @@ export default function Overview() {
   const bal = balance(s.startingBalance, s.startingDate, expenses, incomes, loans);
   const cur = currentIncome(incomes, expenses, loans, t);
   const next = predictNextPayday(incomes, s.incomePattern, s.incomeEveryDays);
-  const setAside = cur.income && s.monthlyBudget > 0 ? Math.max(0, cur.income.amount - s.monthlyBudget) : 0;
+  const setAside = cur.income && s.monthlyBudget > 0 ? Math.max(0, round2(cur.income.amount - s.monthlyBudget)) : 0;
   const due = next ? billsDueBefore(bills, t, next.date) : 0;
   const pace = next ? dailyPace(cur.left, due, t, next.date, setAside) : null;
   const cats = cur.start ? byCategory(expenses.filter((e) => e.date >= cur.start! && e.date <= t)) : [];
-  const recent = [...expenses].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 5);
   const daysToPay = next ? daysBetween(t, next.date) : null;
-  const usedPct = cur.income ? Math.round(((cur.spent + cur.lent) / cur.income.amount) * 100) : 0;
+  const top = goals[0];
+  const nextBill = bills
+    .filter((b) => b.active)
+    .map((b) => ({ b, date: nextCharge(b, t) }))
+    .sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+
+  // Latest activity: spending and payments mixed, newest first.
+  const activity = [
+    ...expenses.map((e) => ({ key: `e${e.id}`, date: e.date, label: e.note || categoryLabel(e.category), sub: categoryLabel(e.category), amount: -e.amount, emoji: categoryEmoji(e.category) })),
+    ...incomes.map((i) => ({ key: `i${i.id}`, date: i.date, label: i.note || 'Payment received', sub: 'Income', amount: i.amount, emoji: '' })),
+  ]
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+    .slice(0, 6);
 
   return (
     <>
-      <PageHead title="Overview" sub={new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })} />
+      <PageHead
+        title="Overview"
+        sub={
+          cur.income ? (
+            <>
+              You have {money(bal)} in total. From your last payment of {money(cur.income.amount)} you've spent or lent {money(round2(cur.spent + cur.lent))}.
+            </>
+          ) : (
+            <>
+              You have {money(bal)} in total. <Link to="/paydays">Record your last payment</Link> to see what's left of it.
+            </>
+          )
+        }
+      />
 
-      <div className="stats">
-        <section className="card stat stat-hero">
-          <h2 className="stat-label">Balance</h2>
-          <p className="stat-value">{money(bal)}</p>
-          <p className="muted small">Starting balance + income − spending − money lent out</p>
-        </section>
+      <div className="row row-wide">
+        <Stat icon="wallet" label="Total balance" size="lg">
+          <p className="value value-lg">
+            <Amount value={bal} />
+          </p>
+          <p className="note">Starting balance + income − spending − money lent out</p>
+        </Stat>
+        {top ? (
+          <Stat icon="home" label={`${top.name} · top goal`} className="hero">
+            <p className="value">
+              <Amount value={top.saved} /> <span className="of">/ {money(top.target)}</span>
+            </p>
+            <Bar value={top.saved} max={top.target} label={`${top.name} progress`} />
+            <p className="note">
+              {top.saved >= top.target ? 'Reached. Well done!' : `${money(round2(top.target - top.saved))} to go`}
+              {top.targetDate && top.saved < top.target && ` by ${niceDate(top.targetDate)}`}
+            </p>
+          </Stat>
+        ) : (
+          <Stat icon="home" label="Top goal" className="hero">
+            <p className="note">
+              <Link to="/goals">Add a goal</Link>, like an emergency fund. It shows up here.
+            </p>
+          </Stat>
+        )}
+      </div>
 
-        <section className="card stat">
-          <h2 className="stat-label">Left from this income</h2>
+      <div className="row row-split">
+        <Stat icon="bin" label="Left from this income">
           {cur.income ? (
             <>
-              <p className={`stat-value ${cur.left < 0 ? 'neg' : ''}`}>{money(cur.left)}</p>
-              <Bar value={cur.spent + cur.lent} max={cur.income.amount} tone={usedPct > 90 ? 'bad' : usedPct > 70 ? 'warn' : 'ok'} label="Share of this income used" />
-              <p className="muted small">
-                {usedPct}% of {money(cur.income.amount)} used since {niceDate(cur.start!)} · spent {money(cur.spent)}
+              <p className={`value ${cur.left < 0 ? 'neg' : ''}`}>
+                <Amount value={cur.left} />
+              </p>
+              <p className="note">
+                {money(cur.income.amount)} received {niceDate(cur.start!)} · spent {money(cur.spent)}
                 {cur.lent > 0 && <> · lent {money(cur.lent)}</>}
               </p>
+              {pace && (
+                <div className="pace">
+                  <span className="pace-num">{money(pace.perDay)}</span>
+                  <span className="muted">
+                    a day for {pace.daysLeft} day{pace.daysLeft === 1 ? '' : 's'}, after {money(due)} of bills
+                    {setAside > 0 && <> and {money(setAside)} to save</>}
+                  </span>
+                </div>
+              )}
+              {cats.length > 0 && (
+                <ul className="cat-bars">
+                  {cats.slice(0, 5).map((c) => (
+                    <li key={c.category}>
+                      <div className="row-between small">
+                        <span>
+                          <span aria-hidden="true">{categoryEmoji(c.category)}</span> {categoryLabel(c.category)}
+                        </span>
+                        <strong>{money(c.amount)}</strong>
+                      </div>
+                      <Bar value={c.amount} max={cats[0].amount} label={`${categoryLabel(c.category)} spending`} />
+                    </li>
+                  ))}
+                </ul>
+              )}
             </>
           ) : (
             <Empty>
-              <Link to="/income">Record your last payment</Link> to see what's left of it.
+              <Link to="/paydays">Record your last payment</Link> to see what's left of it and your daily pace.
             </Empty>
           )}
-        </section>
-
-        <section className="card stat">
-          <h2 className="stat-label">You can spend per day</h2>
-          {pace && cur.income ? (
-            <>
-              <p className="stat-value accent">{money(pace.perDay)}</p>
-              <p className="muted small">
-                for {pace.daysLeft} day{pace.daysLeft === 1 ? '' : 's'}, after {money(due)} of bills
-                {setAside > 0 && <> and {money(setAside)} set aside to save</>}
-              </p>
-            </>
-          ) : (
-            <Empty>Shows up once a payment is recorded.</Empty>
-          )}
-        </section>
-
-        <section className="card stat">
-          <h2 className="stat-label">Next payday</h2>
-          {next ? (
-            <>
-              <p className="stat-value">{niceDate(next.date)}</p>
-              <p className="muted small">
-                {daysToPay! > 0 ? `in ${daysToPay} days` : daysToPay === 0 ? 'today' : `expected ${-daysToPay!} days ago, record it when it arrives`}
-                {next.plusMinusDays > 0 && ` · ±${next.plusMinusDays} days`}
-              </p>
-            </>
-          ) : (
-            <Empty>Predicted after your first payment.</Empty>
-          )}
-        </section>
-      </div>
-
-      <div className="grid-2">
-        <Card title="Spending since payday" action={<Link className="btn btn-ghost btn-sm" to="/log">Add</Link>}>
-          {cats.length ? (
-            <ul className="cat-bars">
-              {cats.map((c) => (
-                <li key={c.category}>
-                  <div className="row-between">
-                    <span>
-                      <span aria-hidden="true">{categoryEmoji(c.category)}</span> {categoryLabel(c.category)}
-                    </span>
-                    <strong>{money(c.amount)}</strong>
-                  </div>
-                  <Bar value={c.amount} max={cats[0].amount} label={`${categoryLabel(c.category)} spending`} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Empty>No spending recorded since your last payment.</Empty>
-          )}
-        </Card>
-
+        </Stat>
         <div className="stack">
-          <Card title="Latest spending">
-            {recent.length ? (
-              <ul className="list">
-                {recent.map((e) => (
-                  <li key={e.id} className="list-row">
-                    <span className="ico" aria-hidden="true">
-                      {categoryEmoji(e.category)}
-                    </span>
-                    <span className="grow">
-                      {e.note || categoryLabel(e.category)}
-                      <small className="muted block">{niceDate(e.date)}</small>
-                    </span>
-                    <strong>−{money(e.amount)}</strong>
-                  </li>
-                ))}
-              </ul>
+          <Stat icon="income" label="Next payday">
+            {next ? (
+              <>
+                <p className="value">{niceDate(next.date)}</p>
+                <p className="note">
+                  {daysToPay! > 0 ? `in ${daysToPay} days` : daysToPay === 0 ? 'today' : `expected ${-daysToPay!} days ago. Record it when it arrives`}
+                  {next.plusMinusDays > 0 && ` · ±${next.plusMinusDays} days`}
+                </p>
+              </>
             ) : (
-              <Empty>Nothing yet.</Empty>
+              <Empty>Predicted after your first payment.</Empty>
             )}
-          </Card>
-          {goals.length > 0 && (
-            <Card title="Goals" action={<Link className="btn btn-ghost btn-sm" to="/goals">All</Link>}>
-              <ul className="list">
-                {goals.slice(0, 3).map((g) => (
-                  <li key={g.id}>
-                    <div className="row-between">
-                      <span>{g.name}</span>
-                      <span className="muted small">
-                        {money(g.saved)} / {money(g.target)}
-                      </span>
-                    </div>
-                    <Bar value={g.saved} max={g.target} label={`${g.name} progress`} />
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
+          </Stat>
+          <Stat icon="calendar" label="Next subscription charge">
+            {nextBill ? (
+              <>
+                <p className="value">
+                  <Amount value={nextBill.b.amount} />
+                </p>
+                <p className="note">
+                  {nextBill.b.name} · {niceDate(nextBill.date)}
+                </p>
+              </>
+            ) : (
+              <Empty>
+                <Link to="/subscriptions">Add your bills</Link> to see the next one.
+              </Empty>
+            )}
+          </Stat>
         </div>
       </div>
+
+      <Card title="Latest activity" icon="activity" action={<Link className="btn btn-soft btn-sm" to="/log">Add an expense</Link>}>
+        {activity.length ? (
+          <ul className="list">
+            {activity.map((a) => (
+              <li key={a.key} className="list-row">
+                <span className={`ico ${a.amount > 0 ? 'ico-in' : ''}`} aria-hidden="true">
+                  {a.amount > 0 ? '↓' : a.emoji}
+                </span>
+                <span className="grow">
+                  {a.label}
+                  <small className="muted block">
+                    {a.sub} · {niceDate(a.date)}
+                  </small>
+                </span>
+                <strong className={a.amount > 0 ? 'pos' : ''}>{a.amount > 0 ? `+${money(a.amount)}` : `−${money(-a.amount)}`}</strong>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty>Nothing yet.</Empty>
+        )}
+      </Card>
     </>
   );
 }

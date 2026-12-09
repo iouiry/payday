@@ -15,7 +15,7 @@ It runs entirely in your browser. No account, no server, no tracking.
 
 - **Overview**: balance, money left from your last payment, a daily spending pace until the next payday (after upcoming bills), spending by category.
 - **Daily log**: add an expense in seconds, with quick picks for the things you buy often. Edit or delete any entry.
-- **Income**: record each payment; the next payday is predicted from the average gap between past ones (with a ± margin).
+- **Paydays**: record each payment; the next payday is predicted from the average gap between past ones (with a ± margin).
 - **Calendar**: your bills by date, payments received and the predicted payday.
 - **Budget**: optional plans per category, compared with what you spent since payday.
 - **Goals**: savings targets with progress and "about X a month" to get there.
@@ -64,7 +64,7 @@ Every push to `main` redeploys. The app uses hash URLs (`#/log`), so page reload
 
 ## How it's built
 
-React + TypeScript with Vite, React Router (hash routing), Dexie for IndexedDB, Recharts for charts, plain CSS, and vite-plugin-pwa for offline use. The money maths lives in `src/lib/money.ts` and is covered by tests in `src/lib/money.test.ts`.
+React + TypeScript with Vite, React Router (hash routing), Dexie for IndexedDB, Recharts for charts, plain CSS, and vite-plugin-pwa for offline use. Type is [Switzer](https://www.fontshare.com/fonts/switzer) by Indian Type Foundry (free for personal and commercial use under the ITF Free Font License), bundled so the app works offline. The money maths lives in `src/lib/money.ts` and is covered by tests in `src/lib/money.test.ts`.
 
 ```
 src/

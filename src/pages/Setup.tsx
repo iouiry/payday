@@ -4,6 +4,7 @@ import type { Settings } from '../types';
 import { loadSampleData } from '../lib/sample';
 import { Field, parseAmount } from '../components/ui';
 import { today } from '../lib/dates';
+import { Logo } from '../components/Icon';
 
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'MAD', 'CAD', 'AUD', 'CHF', 'JPY', 'INR', 'AED', 'SAR', 'EGP', 'DZD', 'TND', 'TRY', 'BRL', 'MXN', 'NGN', 'ZAR', 'PHP', 'IDR'];
 
@@ -15,6 +16,7 @@ interface GoalDraft {
 
 export default function Setup({ existing }: { existing: Settings | null }) {
   const base = existing ?? defaultSettings();
+  const [name, setName] = useState(base.name ?? '');
   const [currency, setCurrency] = useState(base.currency);
   const [pattern, setPattern] = useState(base.incomePattern);
   const [every, setEvery] = useState(String(base.incomeEveryDays));
@@ -49,6 +51,7 @@ export default function Setup({ existing }: { existing: Settings | null }) {
       await db.goals.bulkAdd(goalRows.map((g) => ({ name: g.name.trim(), target: parseAmount(g.target), saved: 0, targetDate: g.date })));
     }
     await saveSettings({
+      name: name.trim(),
       currency,
       incomePattern: pattern,
       incomeEveryDays: Number(every),
@@ -72,8 +75,11 @@ export default function Setup({ existing }: { existing: Settings | null }) {
     <div className="setup">
       <div className="setup-card card">
         <div className="brand brand-lg">
-          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={40} height={40} />
-          <span>Payday</span>
+          <Logo size={40} />
+          <div>
+            <b>Payday</b>
+            <span>Paydays, tracked</span>
+          </div>
         </div>
         <p className="lead">Know where your money goes between one payday and the next.</p>
         <p className="muted small">
@@ -86,6 +92,9 @@ export default function Setup({ existing }: { existing: Settings | null }) {
 
         <form onSubmit={submit} className="form-grid" noValidate>
           <h2>Set up your own</h2>
+          <Field label="Your first name (optional)" htmlFor="s-name" hint="Only used to say hello.">
+            <input id="s-name" value={name} maxLength={30} autoComplete="given-name" onChange={(e) => setName(e.target.value)} />
+          </Field>
           <Field label="Currency" htmlFor="s-cur">
             <select id="s-cur" value={currency} onChange={(e) => setCurrency(e.target.value)}>
               {currencies.map((c) => (

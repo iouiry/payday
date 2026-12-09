@@ -99,7 +99,7 @@ function ExpenseForm({ initial, onDone, submitLabel }: { initial?: Expense; onDo
         </p>
       )}
       <div className="form-actions">
-        <button type="submit" className="btn btn-primary">
+        <button type="submit" className={`btn btn-primary ${initial ? "" : "btn-plus"}`}>
           {submitLabel}
         </button>
         {onDone && initial && (
@@ -129,10 +129,10 @@ export default function DailyLog() {
   return (
     <>
       <PageHead title="Daily log" sub="Add every expense, however small. It takes five seconds." />
-      <Card title="Add an expense" className="card-accent">
+      <Card title="Add an expense" icon="log" className="card-accent">
         <ExpenseForm submitLabel="Add" />
       </Card>
-      <Card title={`All spending (${rows.length})`}>
+      <Card icon="log" title={`All spending (${rows.length})`}>
         {rows.length === 0 && <Empty>Your expenses will show up here.</Empty>}
         {[...days.entries()].map(([date, list]) => (
           <div key={date} className="day">

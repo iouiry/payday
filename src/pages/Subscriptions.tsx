@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { db } from '../db';
 import { useMoney } from '../hooks';
 import type { Bill, Cycle } from '../types';
-import { CategorySelect, Card, DeleteButton, Empty, Field, PageHead, parseAmount } from '../components/ui';
+import { Amount, CategorySelect, Card, DeleteButton, Empty, Field, PageHead, parseAmount, Stat } from '../components/ui';
 import { categoryEmoji } from '../lib/categories';
 import { daysBetween, niceDate, today } from '../lib/dates';
 import { monthlyCost, nextCharge, round2, stepBill, sum } from '../lib/money';
@@ -66,7 +66,7 @@ function BillForm({ initial, onDone }: { initial?: Bill; onDone?: () => void }) 
         </p>
       )}
       <div className="form-actions">
-        <button className="btn btn-primary" type="submit">
+        <button className={`btn btn-primary ${initial ? "" : "btn-plus"}`} type="submit">
           {initial ? 'Save' : 'Add'}
         </button>
         {onDone && (
@@ -104,20 +104,17 @@ export default function SubscriptionsPage() {
     <>
       <PageHead title="Subscriptions & bills" sub="Everything that charges you again and again." />
       <div className="stats stats-3">
-        <section className="card stat">
-          <h2 className="stat-label">Per month</h2>
-          <p className="stat-value">{money(perMonth)}</p>
-        </section>
-        <section className="card stat">
-          <h2 className="stat-label">Per year</h2>
-          <p className="stat-value">{money(round2(perMonth * 12))}</p>
-        </section>
-        <section className="card stat">
-          <h2 className="stat-label">Active</h2>
-          <p className="stat-value">{active.length}</p>
-        </section>
+        <Stat icon="subscriptions" label="Per month">
+          <p className="value"><Amount value={perMonth} /></p>
+        </Stat>
+        <Stat icon="subscriptions" label="Per year">
+          <p className="value"><Amount value={round2(perMonth * 12)} /></p>
+        </Stat>
+        <Stat icon="subscriptions" label="Active">
+          <p className="value">{active.length}</p>
+        </Stat>
       </div>
-      <Card title="Your list">
+      <Card title="Your list" icon="subscriptions">
         <p className="ok" role="status" aria-live="polite">
           {msg}
         </p>
@@ -162,7 +159,7 @@ export default function SubscriptionsPage() {
           })}
         </ul>
       </Card>
-      <Card title="Add a subscription or bill">
+      <Card title="Add a subscription or bill" icon="plus">
         <BillForm />
       </Card>
     </>

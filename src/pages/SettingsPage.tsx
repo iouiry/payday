@@ -45,8 +45,11 @@ export default function SettingsPage() {
   return (
     <>
       <PageHead title="Settings" />
-      <Card title="Money">
+      <Card title="Money" icon="wallet">
         <div className="form-row">
+          <Field label="Your first name" htmlFor="st-name" hint="For the Hello in the menu">
+            <input id="st-name" defaultValue={s.name ?? ''} maxLength={30} onBlur={(e) => saveSettings({ name: e.target.value.trim() })} />
+          </Field>
           <Field label="Currency" htmlFor="st-cur" hint="Three letters, like EUR or MAD">
             <input
               id="st-cur"
@@ -77,7 +80,7 @@ export default function SettingsPage() {
           </Field>
         </div>
       </Card>
-      <Card title="Paydays">
+      <Card title="Paydays" icon="income">
         <div className="form-row">
           <Field label="Pattern" htmlFor="st-pat">
             <select id="st-pat" value={s.incomePattern} onChange={(e) => saveSettings({ incomePattern: e.target.value as 'fixed' | 'irregular' })}>
@@ -95,7 +98,7 @@ export default function SettingsPage() {
           </Field>
         </div>
       </Card>
-      <Card title="Pages">
+      <Card title="Pages" icon="overview">
         <label className="check">
           <input type="checkbox" checked={s.hoursEnabled} onChange={(e) => saveSettings({ hoursEnabled: e.target.checked })} /> Work hours page (for people paid by the hour)
         </label>
@@ -103,7 +106,7 @@ export default function SettingsPage() {
           <input type="checkbox" checked={s.theme === 'dark'} onChange={(e) => saveSettings({ theme: e.target.checked ? 'dark' : 'light' })} /> Dark mode
         </label>
       </Card>
-      <Card title="Backup">
+      <Card title="Backup" icon="download">
         <p className="muted small">
           Your data lives only in this browser. Clearing the browser's site data, or losing the phone, loses it. Export a backup now and then and keep the file somewhere safe.
         </p>
@@ -128,7 +131,7 @@ export default function SettingsPage() {
           </p>
         )}
       </Card>
-      <Card title="Start over">
+      <Card title="Start over" icon="bin">
         {confirmWipe ? (
           <div className="btn-row">
             <span>This deletes everything on this device. It cannot be undone.</span>
@@ -152,7 +155,7 @@ export default function SettingsPage() {
           </button>
         )}
       </Card>
-      <Card title="About">
+      <Card title="About" icon="shield">
         <p className="muted small">
           Payday is free and open source (MIT licence). It is a tracking tool, not financial advice: for loans, investments or taxes, talk to a professional. No data is ever sent anywhere: there is no server and no tracking.
         </p>

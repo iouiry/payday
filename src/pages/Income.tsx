@@ -36,9 +36,9 @@ export default function IncomePage() {
 
   return (
     <>
-      <PageHead title="Income" sub="Record each payment the day it arrives. From that day, spending counts against it." />
+      <PageHead title="Paydays" sub="Record each payment the day it arrives. From that day, spending counts against it." />
       <div className="grid-2">
-        <Card title="Record a payment" className="card-accent">
+        <Card title="Record a payment" icon="income" className="card-accent">
           <form onSubmit={submit} className="form-grid" noValidate>
             <Field label="Amount" htmlFor="i-amt">
               <input id="i-amt" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
@@ -55,7 +55,7 @@ export default function IncomePage() {
               </p>
             )}
             <div className="form-actions">
-              <button className="btn btn-primary" type="submit">
+              <button className="btn btn-primary btn-plus" type="submit">
                 Record payment
               </button>
               <span className="ok" role="status" aria-live="polite">
@@ -64,10 +64,10 @@ export default function IncomePage() {
             </div>
           </form>
         </Card>
-        <Card title="Next payday">
+        <Card title="Next payday" icon="calendar">
           {next ? (
             <>
-              <p className="stat-value">{niceDate(next.date)}</p>
+              <p className="value">{niceDate(next.date)}</p>
               <p className="muted">
                 {next.basis === 'average-gap'
                   ? `Your payments came on average every ${next.averageGapDays} days (from ${next.points} payments). Could be ±${next.plusMinusDays} days.`
@@ -92,7 +92,7 @@ export default function IncomePage() {
           )}
         </Card>
       </div>
-      <Card title="Payments received">
+      <Card title="Payments received" icon="activity">
         {rows.length === 0 ? (
           <Empty>No payments yet.</Empty>
         ) : (

@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { db } from '../db';
 import { useMoney } from '../hooks';
 import type { Goal } from '../types';
-import { Bar, Card, DeleteButton, Empty, Field, PageHead, parseAmount } from '../components/ui';
+import { Amount, Bar, Card, DeleteButton, Empty, Field, PageHead, parseAmount } from '../components/ui';
 import { daysBetween, niceDate, today } from '../lib/dates';
 import { round2 } from '../lib/money';
 
@@ -32,8 +32,8 @@ function GoalCard({ g }: { g: Goal }) {
         <h2>{g.name}</h2>
         <DeleteButton onDelete={() => db.goals.delete(g.id!)} />
       </div>
-      <p className="stat-value">
-        {money(g.saved)} <span className="muted small">of {money(g.target)}</span>
+      <p className="value">
+        <Amount value={g.saved} /> <span className="of">/ {money(g.target)}</span>
       </p>
       <Bar value={g.saved} max={g.target} label={`${g.name} progress`} />
       <p className="muted small">
@@ -90,7 +90,7 @@ export default function GoalsPage() {
           <GoalCard key={g.id} g={g} />
         ))}
       </div>
-      <Card title="New goal">
+      <Card title="New goal" icon="plus">
         <form onSubmit={submit} className="form-row" noValidate>
           <Field label="Name" htmlFor="g-name">
             <input id="g-name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="e.g. Emergency fund" />
@@ -102,7 +102,7 @@ export default function GoalsPage() {
             <input id="g-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>
           <div className="form-actions">
-            <button className="btn btn-primary" type="submit">
+            <button className="btn btn-primary btn-plus" type="submit">
               Add goal
             </button>
           </div>

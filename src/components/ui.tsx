@@ -1,27 +1,68 @@
 import { useState, type ReactNode } from 'react';
 import { CATEGORIES } from '../lib/categories';
+import { Icon } from './Icon';
+import { useSettings } from '../hooks';
 
+/** The white banner at the top of each page: big light title + one line under it. */
 export function PageHead({ title, sub, action }: { title: string; sub?: ReactNode; action?: ReactNode }) {
   return (
-    <header className="page-head">
+    <header className="card banner">
       <div>
         <h1>{title}</h1>
-        {sub && <p className="muted">{sub}</p>}
+        {sub && <p className="banner-sub">{sub}</p>}
       </div>
       {action}
     </header>
   );
 }
 
-export function Card({ title, children, className = '', action }: { title?: ReactNode; children: ReactNode; className?: string; action?: ReactNode }) {
+/** A card. With an icon, the title gets the sage icon tile in front of it. */
+export function Card({ title, icon, children, className = '', action }: { title?: ReactNode; icon?: string; children: ReactNode; className?: string; action?: ReactNode }) {
   return (
     <section className={`card ${className}`}>
       {(title || action) && (
         <div className="card-head">
-          {title && <h2>{title}</h2>}
+          {title && (
+            <h2 className="card-title">
+              {icon && (
+                <span className="tile">
+                  <Icon name={icon} />
+                </span>
+              )}
+              {title}
+            </h2>
+          )}
           {action}
         </div>
       )}
+      {children}
+    </section>
+  );
+}
+
+/** A big money figure: the number, then the currency code small and grey (like "1,250 MAD"). */
+export function Amount({ value, className = '' }: { value: number; className?: string }) {
+  const { currency } = useSettings();
+  const decimals = !Number.isInteger(Math.round(value * 100) / 100);
+  const n = new Intl.NumberFormat(undefined, { minimumFractionDigits: decimals ? 2 : 0, maximumFractionDigits: decimals ? 2 : 0 }).format(value);
+  return (
+    <span className={`amount ${className}`}>
+      {n}
+      <small>{currency}</small>
+    </span>
+  );
+}
+
+/** A stat card: icon tile + label on top, a big figure, then a note. */
+export function Stat({ icon, label, children, className = '', size = 'md' }: { icon: string; label: string; children: ReactNode; className?: string; size?: 'lg' | 'md' }) {
+  return (
+    <section className={`card stat stat-${size} ${className}`}>
+      <div className="stat-head">
+        <span className="tile tile-stat">
+          <Icon name={icon} />
+        </span>
+        <h2 className="stat-label">{label}</h2>
+      </div>
       {children}
     </section>
   );
@@ -85,5 +126,17 @@ export function Field({ label, htmlFor, children, hint }: { label: string; htmlF
       {children}
       {hint && <small className="muted">{hint}</small>}
     </div>
+  );
+}
+
+/** "+ Label" — the soft sage button used for every main action. */
+export function PlusLabel({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <span className="plus" aria-hidden="true">
+        +
+      </span>
+      {children}
+    </>
   );
 }
