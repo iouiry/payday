@@ -1,0 +1,10 @@
+node_modules
+dist
+dev-dist
+*.local
+.DS_Store
+# Never commit personal backups
+payday-backup-*.json
+payday-*.csv
+*.tsbuildinfo
+.claude/settings.local.json
