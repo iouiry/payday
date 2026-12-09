@@ -63,6 +63,8 @@ export default function Overview() {
         </Stat>
         {top ? (
           <Stat icon="home" label={`${top.name} · top goal`} className="hero">
+            <span className="hero-house" aria-hidden="true" />
+            <span className="hero-spark" aria-hidden="true" />
             <p className="value">
               <Amount value={top.saved} /> <span className="of">/ {money(top.target)}</span>
             </p>
@@ -74,6 +76,8 @@ export default function Overview() {
           </Stat>
         ) : (
           <Stat icon="home" label="Top goal" className="hero">
+            <span className="hero-house" aria-hidden="true" />
+            <span className="hero-spark" aria-hidden="true" />
             <p className="note">
               <Link to="/goals">Add a goal</Link>, like an emergency fund. It shows up here.
             </p>

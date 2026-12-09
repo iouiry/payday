@@ -441,3 +441,115 @@ input:focus, select:focus { border-color: var(--sage); outline: none; box-shadow
   .entry-form > .form-actions { margin-top: 0; }
   .entry-form .ok { position: absolute; transform: translateY(32px); }
 }
+
+/* ===================== Motion & hovers (from the original sage dashboard) =====================
+   Cards rise in one after another, bars grow, the hero card's house drifts and its sparkle twinkles.
+   On hover cards lift, their edge glows, a soft light follows the pointer and the icon tile tilts.
+   Everything here is off for people who ask their device for less motion. */
+:root { --ease: cubic-bezier(0.2, 0.8, 0.2, 1); }
+.page { display: grid; gap: 18px; min-width: 0; }
+.page > * { min-width: 0; }
+.card { position: relative; isolation: isolate; --mx: 50%; --my: 0%; }
+.card::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(520px circle at var(--mx) var(--my), color-mix(in srgb, var(--sage-ink) 9%, transparent), transparent 65%);
+  transition: opacity 0.35s ease;
+}
+[data-theme='dark'] .card::before { background: radial-gradient(520px circle at var(--mx) var(--my), rgba(134, 228, 107, 0.1), transparent 65%); }
+.hero::before { background: radial-gradient(420px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.5), transparent 60%); }
+[data-theme='dark'] .hero::before { background: radial-gradient(420px circle at var(--mx) var(--my), rgba(206, 242, 109, 0.14), transparent 60%); }
+
+/* Hero decorations: a house and a sparkle */
+.hero::after { display: none; }
+.hero-house, .hero-spark { position: absolute; z-index: -1; pointer-events: none; }
+.hero-house {
+  right: -34px; top: -30px; width: 210px; height: 210px; opacity: 0.18;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M100 18 186 90v92a8 8 0 0 1-8 8h-44v-58H66v58H22a8 8 0 0 1-8-8V90z' fill='white' fill-opacity='0.38'/%3E%3Crect x='86' y='70' width='28' height='28' rx='6' fill='%23cef26d'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.hero-spark {
+  right: 150px; top: 18px; width: 34px; height: 34px; opacity: 0.18;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C54 34 66 46 100 50 66 54 54 66 50 100 46 66 34 54 0 50 34 46 46 34 50 0z' fill='white' fill-opacity='0.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+[data-theme='dark'] .hero-house, [data-theme='dark'] .hero-spark { opacity: 0.07; filter: grayscale(1) brightness(3); }
+
+/* Smooth colour change when switching light/dark */
+html.theming, html.theming * { transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, fill 0.4s ease !important; }
+
+/* Small transitions everyone gets */
+.nav a { transition: background-color 0.3s var(--ease), color 0.3s var(--ease); }
+.btn, .add-btn, .chip, .theme-btn { transition: background 0.25s var(--ease), box-shadow 0.25s var(--ease), transform 0.25s var(--ease), border-color 0.25s ease; }
+.add-btn::before { transition: transform 0.35s var(--ease); }
+.tile { transition: transform 0.5s var(--ease); }
+.list-row { transition: background-color 0.25s ease; border-radius: 12px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes float { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(-6px, 8px) rotate(-3deg); } }
+  @keyframes twinkle { 0%, 100% { transform: scale(0.8) rotate(0deg); opacity: 0.6; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
+  @keyframes theme-pop { 0% { transform: rotate(-140deg) scale(0.2); opacity: 0; } 65% { transform: rotate(12deg) scale(1.18); opacity: 1; } 100% { transform: none; } }
+  @keyframes cal-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .side { animation: rise 0.6s var(--ease) backwards; }
+  .page > *, .row > *, .stats > *, .grid-2 > *, .grid-cards > *, .stack > * { animation: rise 0.7s var(--ease) backwards; }
+  .page > :nth-child(1) { animation-delay: 0.05s; }
+  .page > :nth-child(2) { animation-delay: 0.12s; }
+  .page > :nth-child(3) { animation-delay: 0.24s; }
+  .page > :nth-child(4) { animation-delay: 0.36s; }
+  .page > :nth-child(5) { animation-delay: 0.42s; }
+  .page > :nth-child(n + 6) { animation-delay: 0.48s; }
+  .row > :nth-child(1), .stats > :nth-child(1), .grid-2 > :nth-child(1), .grid-cards > :nth-child(1) { animation-delay: 0.12s; }
+  .row > :nth-child(2), .stats > :nth-child(2), .grid-2 > :nth-child(2), .grid-cards > :nth-child(2) { animation-delay: 0.24s; }
+  .stats > :nth-child(3), .grid-cards > :nth-child(3) { animation-delay: 0.18s; }
+  .grid-cards > :nth-child(n + 4) { animation-delay: 0.3s; }
+  .stack > :nth-child(1) { animation-delay: 0.24s; }
+  .stack > :nth-child(2) { animation-delay: 0.32s; }
+  .list > li { animation: rise 0.5s var(--ease) both; }
+  .list > li:nth-child(1) { animation-delay: 0.3s; }
+  .list > li:nth-child(2) { animation-delay: 0.36s; }
+  .list > li:nth-child(3) { animation-delay: 0.42s; }
+  .list > li:nth-child(4) { animation-delay: 0.48s; }
+  .list > li:nth-child(5) { animation-delay: 0.54s; }
+  .list > li:nth-child(n + 6) { animation-delay: 0.6s; }
+  .bar > div { transform-origin: left center; animation: grow 1s var(--ease) 0.3s both; }
+  .hero-house { animation: float 7s ease-in-out infinite; }
+  .hero-spark { animation: twinkle 4s ease-in-out infinite; }
+  .theme-btn.is-flip svg { animation: theme-pop 0.6s var(--ease); }
+  .cal-cell:not(.cal-blank) { animation: cal-in 0.4s ease-out backwards; animation-delay: calc(var(--i, 0) * 12ms); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card { transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease), border-color 0.3s ease; }
+  .card:hover { border-color: color-mix(in srgb, var(--sage-ink) 35%, var(--line)); }
+  .card:hover::before { opacity: 1; }
+  /* Cards side by side lift; full-width cards only deepen their shadow */
+  .row > .card:hover, .stack > .card:hover, .stats > .card:hover, .grid-cards > .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 26px 44px -28px rgba(18, 38, 80, 0.55), 0 0 0 1px color-mix(in srgb, var(--sage-ink) 22%, transparent);
+  }
+  .grid-2 > .card:hover { transform: translateY(-3px); box-shadow: 0 24px 44px -30px rgba(18, 38, 80, 0.5), 0 0 0 1px color-mix(in srgb, var(--sage-ink) 18%, transparent); }
+  .page > .card:hover { box-shadow: 0 22px 44px -32px rgba(18, 38, 80, 0.5); }
+  .hero:hover { box-shadow: 0 26px 44px -26px rgba(110, 150, 20, 0.6) !important; }
+  .stat:hover .tile-stat { transform: rotate(-14deg) scale(1.12); }
+  .card:hover .card-title .tile { transform: rotate(-8deg) scale(1.06); }
+  [data-theme='dark'] .card:hover { border-color: color-mix(in srgb, var(--sage-ink) 40%, var(--line)); }
+  [data-theme='dark'] .row > .card:hover, [data-theme='dark'] .stack > .card:hover, [data-theme='dark'] .stats > .card:hover,
+  [data-theme='dark'] .grid-cards > .card:hover, [data-theme='dark'] .grid-2 > .card:hover {
+    box-shadow: 0 26px 44px -26px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(134, 228, 107, 0.3);
+  }
+  [data-theme='dark'] .hero:hover { box-shadow: 0 0 0 1px rgba(206, 242, 109, 0.4), 0 0 34px -6px rgba(206, 242, 109, 0.35) !important; }
+
+  .add-btn:hover { transform: translateY(-1px); }
+  .add-btn:hover::before { transform: rotate(90deg); }
+  [data-theme='dark'] .add-btn:hover, [data-theme='dark'] .btn-primary:hover, [data-theme='dark'] .btn-soft:hover {
+    background: linear-gradient(180deg, #ffffff 0%, #e8ebe8 100%); color: #111412;
+    box-shadow: 0 0 0 4px rgba(134, 228, 107, 0.18), 0 10px 20px -10px rgba(0, 0, 0, 0.5);
+  }
+  .btn-primary:hover, .btn-soft:hover { transform: translateY(-1px); }
+  .chip:hover { transform: translateY(-1px); }
+  .theme-btn:hover { transform: translateY(-1px); }
+  .list-row:hover { background: color-mix(in srgb, var(--sage-soft) 55%, transparent); }
+  .nav a:hover .ico-svg { transform: scale(1.1); }
+  .nav a .ico-svg { transition: transform 0.3s var(--ease); }
+}
+.list > li.list-row { padding-inline: 8px; margin-inline: -8px; }

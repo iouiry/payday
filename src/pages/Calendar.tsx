@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useAll, useMoney, useSettings } from '../hooks';
 import { Card, Empty, PageHead } from '../components/ui';
@@ -72,7 +72,7 @@ export default function CalendarPage() {
             if (!d) return <div key={`x${i}`} className="cal-cell cal-blank" />;
             const its = items.filter((x) => x.date === d);
             return (
-              <div key={d} role="gridcell" className={`cal-cell ${d === t ? 'is-today' : ''} ${its.some((x) => x.kind !== 'bill') ? 'is-pay' : ''}`}>
+              <div key={d} role="gridcell" style={{ '--i': i } as CSSProperties} className={`cal-cell ${d === t ? 'is-today' : ''} ${its.some((x) => x.kind !== 'bill') ? 'is-pay' : ''}`}>
                 <span className="cal-num">{Number(d.slice(8))}</span>
                 {its.map((x, j) => (
                   <span key={j} className={`cal-dot dot-${x.kind}`} title={x.label} />

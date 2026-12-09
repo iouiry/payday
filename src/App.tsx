@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { clearAllData, db, defaultSettings, saveSettings } from './db';
 import { SettingsContext } from './hooks';
@@ -46,6 +46,45 @@ export default function App() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#080a09' : '#f3f6f2');
   }, [theme]);
 
+  // The soft light on a card follows the pointer (as on the original sage dashboard).
+  useEffect(() => {
+    if (!window.matchMedia?.('(hover: hover)').matches) return;
+    let el: HTMLElement | null = null;
+    let x = 0;
+    let y = 0;
+    let queued = false;
+    const onMove = (ev: PointerEvent) => {
+      el = (ev.target as Element | null)?.closest?.('.card') as HTMLElement | null;
+      if (!el) return;
+      x = ev.clientX;
+      y = ev.clientY;
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${Math.round(x - r.left)}px`);
+        el.style.setProperty('--my', `${Math.round(y - r.top)}px`);
+      });
+    };
+    document.addEventListener('pointermove', onMove, { passive: true });
+    return () => document.removeEventListener('pointermove', onMove);
+  }, []);
+
+  const themeBtn = useRef<HTMLButtonElement>(null);
+  function toggleTheme(dark: boolean) {
+    const root = document.documentElement;
+    const btn = themeBtn.current;
+    root.classList.add('theming');
+    btn?.classList.remove('is-flip');
+    void btn?.offsetWidth; // restart the spin
+    btn?.classList.add('is-flip');
+    saveSettings({ theme: dark ? 'light' : 'dark' });
+    setTimeout(() => root.classList.remove('theming'), 450);
+    setTimeout(() => btn?.classList.remove('is-flip'), 650);
+  }
+
   const nav = NAV.filter((n) => !n.optional || settings?.hoursEnabled);
   const current = nav.find((n) => n.to === location.pathname);
   useEffect(() => {
@@ -83,12 +122,13 @@ export default function App() {
           </nav>
           <div className="side-foot">
             <button
+              ref={themeBtn}
               type="button"
               className="theme-btn"
               aria-pressed={dark}
               aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
               title={dark ? 'Light mode' : 'Dark mode'}
-              onClick={() => saveSettings({ theme: dark ? 'light' : 'dark' })}
+              onClick={() => toggleTheme(dark)}
             >
               <Icon name={dark ? 'sun' : 'moon'} />
             </button>
@@ -116,6 +156,8 @@ export default function App() {
             </div>
           )}
           <Suspense fallback={<div className="loading">Loading…</div>}>
+            {/* Keyed by page so the cards rise in again each time you open a page */}
+            <div className="page" key={location.pathname}>
             <Routes>
               <Route path="/" element={<Overview />} />
               <Route path="/paydays" element={<IncomePage />} />
@@ -132,6 +174,7 @@ export default function App() {
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </div>
           </Suspense>
           <footer className="foot">Payday is a tracking tool, not financial advice. Your data never leaves this device.</footer>
         </main>
