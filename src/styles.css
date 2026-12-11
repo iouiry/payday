@@ -447,7 +447,7 @@ input:focus, select:focus { border-color: var(--sage); outline: none; box-shadow
    On hover cards lift, their edge glows, a soft light follows the pointer and the icon tile tilts.
    Everything here is off for people who ask their device for less motion. */
 :root { --ease: cubic-bezier(0.2, 0.8, 0.2, 1); }
-.page { display: grid; gap: 18px; min-width: 0; }
+.page { display: grid; gap: 18px; min-width: 0; align-content: start; }
 .page > * { min-width: 0; }
 .card { position: relative; isolation: isolate; --mx: 50%; --my: 0%; }
 .card::before {
