@@ -1,10 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useRef, useState, type FormEvent } from 'react';
 import { db } from '../db';
+import { CategoryIcon } from '../components/Icon';
 import { useMoney } from '../hooks';
 import type { Expense } from '../types';
 import { CategorySelect, Card, DeleteButton, Empty, Field, PageHead, parseAmount } from '../components/ui';
-import { categoryEmoji, categoryLabel } from '../lib/categories';
+import { categoryLabel } from '../lib/categories';
 import { niceDate, today } from '../lib/dates';
 import { sum } from '../lib/money';
 
@@ -74,7 +75,7 @@ function ExpenseForm({ initial, onDone, submitLabel }: { initial?: Expense; onDo
                 amountRef.current?.focus();
               }}
             >
-              <span aria-hidden="true">{categoryEmoji(p.category)}</span> {p.note}
+              <CategoryIcon id={p.category} /> {p.note}
             </button>
           ))}
         </div>
@@ -149,7 +150,7 @@ export default function DailyLog() {
                 ) : (
                   <li key={e.id} className="list-row">
                     <span className="ico" aria-hidden="true">
-                      {categoryEmoji(e.category)}
+                      <CategoryIcon id={e.category} />
                     </span>
                     <span className="grow">
                       {e.note || categoryLabel(e.category)}

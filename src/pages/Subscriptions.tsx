@@ -1,10 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState, type FormEvent } from 'react';
 import { db } from '../db';
+import { CategoryIcon } from '../components/Icon';
 import { useMoney } from '../hooks';
 import type { Bill, Cycle } from '../types';
 import { Amount, CategorySelect, Card, DeleteButton, Empty, Field, PageHead, parseAmount, Stat } from '../components/ui';
-import { categoryEmoji } from '../lib/categories';
 import { daysBetween, niceDate, today } from '../lib/dates';
 import { monthlyCost, nextCharge, round2, stepBill, sum } from '../lib/money';
 
@@ -132,7 +132,7 @@ export default function SubscriptionsPage() {
             return (
               <li key={b.id} className={`list-row ${b.active ? '' : 'is-off'}`}>
                 <span className="ico" aria-hidden="true">
-                  {categoryEmoji(b.category)}
+                  <CategoryIcon id={b.category} />
                 </span>
                 <span className="grow">
                   {b.name}

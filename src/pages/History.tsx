@@ -2,7 +2,8 @@ import { Fragment, useState } from 'react';
 import { Bar as RBar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useAll, useMoney } from '../hooks';
 import { Card, Empty, PageHead } from '../components/ui';
-import { categoryEmoji, categoryLabel } from '../lib/categories';
+import { CategoryIcon } from '../components/Icon';
+import { categoryLabel } from '../lib/categories';
 import { monthLabel } from '../lib/dates';
 import { monthTotals } from '../lib/money';
 
@@ -37,7 +38,7 @@ export default function HistoryPage() {
                     contentStyle={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 12, color: 'var(--fg)' }}
                     cursor={{ fill: 'var(--soft)' }}
                   />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span style={{ color: 'var(--fg)' }}>{v}</span>} />
                   <RBar dataKey="Income" fill="var(--sage)" radius={[6, 6, 0, 0]} />
                   <RBar dataKey="Spent" fill="var(--chart-2)" radius={[6, 6, 0, 0]} />
                   <RBar dataKey="Lent" fill="var(--chart-3)" radius={[6, 6, 0, 0]} />
@@ -89,7 +90,7 @@ export default function HistoryPage() {
                               <ul className="chips-list">
                                 {m.categories.map((c) => (
                                   <li key={c.category} className="chip static">
-                                    {categoryEmoji(c.category)} {categoryLabel(c.category)} <strong>{money(c.amount)}</strong>
+                                    <CategoryIcon id={c.category} /> {categoryLabel(c.category)} <strong>{money(c.amount)}</strong>
                                   </li>
                                 ))}
                               </ul>

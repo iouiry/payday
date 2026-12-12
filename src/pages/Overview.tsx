@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import { db } from '../db';
+import { CategoryIcon } from '../components/Icon';
 import { useAll, useMoney, useSettings } from '../hooks';
 import { Amount, Bar, Card, Empty, PageHead, Stat } from '../components/ui';
-import { categoryEmoji, categoryLabel } from '../lib/categories';
+import { categoryLabel } from '../lib/categories';
 import { daysBetween, niceDate, today } from '../lib/dates';
 import { balance, billsDueBefore, byCategory, currentIncome, dailyPace, nextCharge, predictNextPayday, round2 } from '../lib/money';
 
@@ -31,8 +32,8 @@ export default function Overview() {
 
   // Latest activity: spending and payments mixed, newest first.
   const activity = [
-    ...expenses.map((e) => ({ key: `e${e.id}`, date: e.date, label: e.note || categoryLabel(e.category), sub: categoryLabel(e.category), amount: -e.amount, emoji: categoryEmoji(e.category) })),
-    ...incomes.map((i) => ({ key: `i${i.id}`, date: i.date, label: i.note || 'Payment received', sub: 'Income', amount: i.amount, emoji: '' })),
+    ...expenses.map((e) => ({ key: `e${e.id}`, date: e.date, label: e.note || categoryLabel(e.category), sub: categoryLabel(e.category), amount: -e.amount, cat: e.category })),
+    ...incomes.map((i) => ({ key: `i${i.id}`, date: i.date, label: i.note || 'Payment received', sub: 'Income', amount: i.amount, cat: '' })),
   ]
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
     .slice(0, 6);
@@ -111,7 +112,7 @@ export default function Overview() {
                     <li key={c.category}>
                       <div className="row-between small">
                         <span>
-                          <span aria-hidden="true">{categoryEmoji(c.category)}</span> {categoryLabel(c.category)}
+                          <CategoryIcon id={c.category} /> {categoryLabel(c.category)}
                         </span>
                         <strong>{money(c.amount)}</strong>
                       </div>
@@ -134,7 +135,7 @@ export default function Overview() {
                 <p className="value">{niceDate(next.date)}</p>
                 <p className="note">
                   {daysToPay! > 0 ? `in ${daysToPay} days` : daysToPay === 0 ? 'today' : `expected ${-daysToPay!} days ago. Record it when it arrives`}
-                  {next.plusMinusDays > 0 && ` · ±${next.plusMinusDays} days`}
+                  {next.plusMinusDays > 0 && ` · ±${next.plusMinusDays} ${next.plusMinusDays === 1 ? 'day' : 'days'}`}
                 </p>
               </>
             ) : (
@@ -166,7 +167,7 @@ export default function Overview() {
             {activity.map((a) => (
               <li key={a.key} className="list-row">
                 <span className={`ico ${a.amount > 0 ? 'ico-in' : ''}`} aria-hidden="true">
-                  {a.amount > 0 ? '↓' : a.emoji}
+                  {a.amount > 0 ? '↓' : <CategoryIcon id={a.cat} />}
                 </span>
                 <span className="grow">
                   {a.label}

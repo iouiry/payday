@@ -73,10 +73,10 @@ export default function IncomePage() {
               <p className="value">{niceDate(next.date)}</p>
               <p className="muted">
                 {next.basis === 'average-gap'
-                  ? `Your payments came on average every ${next.averageGapDays} days (from ${next.points} payments). Could be ±${next.plusMinusDays} days.`
+                  ? `Your payments came on average every ${next.averageGapDays} days (from ${next.points} payments). Could be ±${next.plusMinusDays} ${next.plusMinusDays === 1 ? 'day' : 'days'}.`
                   : s.incomePattern === 'fixed'
                     ? 'Based on your usual schedule.'
-                    : `Rough guess from your usual interval (±${next.plusMinusDays} days). It gets better with each payment you record.`}
+                    : `Rough guess from your usual interval (±${next.plusMinusDays} ${next.plusMinusDays === 1 ? 'day' : 'days'}). It gets better with each payment you record.`}
               </p>
               {daysBetween(today(), next.date) < 0 && <p className="warn">The predicted date has passed. Record the payment when it arrives.</p>}
               <dl className="mini-stats">

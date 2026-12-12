@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { db } from '../db';
+import { CategoryIcon } from '../components/Icon';
 import { useAll, useMoney, useSettings } from '../hooks';
 import { Amount, Bar, CategorySelect, Card, DeleteButton, Empty, PageHead, parseAmount, Stat } from '../components/ui';
-import { CATEGORIES, categoryEmoji, categoryLabel } from '../lib/categories';
+import { CATEGORIES, categoryLabel } from '../lib/categories';
 import { niceDate, today } from '../lib/dates';
 import { byCategory, currentIncome, sum } from '../lib/money';
 
@@ -76,7 +77,7 @@ export default function BudgetPage() {
               <li key={c} className="budget-row">
                 <div className="row-between">
                   <span>
-                    <span aria-hidden="true">{categoryEmoji(c)}</span> {categoryLabel(c)}
+                    <CategoryIcon id={c} /> {categoryLabel(c)}
                   </span>
                   <span className="budget-nums">
                     <strong className={over ? 'neg' : ''}>{money(a)}</strong>

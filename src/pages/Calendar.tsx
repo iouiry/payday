@@ -98,7 +98,7 @@ export default function CalendarPage() {
                   <span className="date-pill">{niceDate(x.date)}</span>
                   <span className="grow">
                     {x.label}
-                    {x.kind === 'payday' && next && next.plusMinusDays > 0 && <small className="muted block">±{next.plusMinusDays} days</small>}
+                    {x.kind === 'payday' && next && next.plusMinusDays > 0 && <small className="muted block">±{next.plusMinusDays} {next.plusMinusDays === 1 ? 'day' : 'days'}</small>}
                     {x.early && <small className="warn block">Close to payday, check you still have the money</small>}
                   </span>
                   {x.kind === 'bill' && <strong>−{money(x.amount)}</strong>}

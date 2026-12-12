@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../db';
+import { CategoryIcon } from '../components/Icon';
 import { useAll, useMoney } from '../hooks';
 import type { Wish } from '../types';
 import { Bar, Card, DeleteButton, Empty, Field, PageHead, parseAmount } from '../components/ui';
@@ -25,7 +26,7 @@ function WishCard({ w, left }: { w: Wish; left: number | null }) {
   const toGo = Math.max(0, round2(w.price - w.saved));
   return (
     <section className={`card wish ${w.status === 'bought' ? 'is-bought' : ''}`}>
-      <div className="wish-photo">{w.photo ? <img src={w.photo} alt={w.name} /> : <span aria-hidden="true">🎁</span>}</div>
+      <div className="wish-photo">{w.photo ? <img src={w.photo} alt={w.name} /> : <CategoryIcon id="gifts" />}</div>
       <div className="wish-body">
         <div className="row-between">
           <h2>{w.name}</h2>
