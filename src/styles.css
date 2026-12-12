@@ -767,3 +767,13 @@ small { font-size: max(12px, 0.85em); }
   .kpi-label { font-size: 13px; white-space: normal; }
   .kpi-ico { display: none; }
 }
+
+/* List rows: the same padding on every side, first row included, so the hover
+   highlight frames the row evenly; the highlight bleeds the same 10px on both sides. */
+.list > li.list-row, .list > li.list-row:first-child { padding: 10px; margin-inline: -10px; }
+.list > li.list-row + li.list-row { border-top-color: transparent; }
+.list > li.list-row + li.list-row::before { content: ''; position: absolute; left: 10px; right: 10px; top: -1px; height: 1px; background: var(--line); }
+.list > li.list-row { position: relative; }
+.list > li.list-row:hover, .list > li.list-row:hover + li.list-row { border-top-color: transparent; }
+.list > li.list-row:hover::before, .list > li.list-row:hover + li.list-row::before { opacity: 0; }
+.day-head { margin-bottom: 4px; }
