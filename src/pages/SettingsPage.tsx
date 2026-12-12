@@ -46,7 +46,7 @@ export default function SettingsPage() {
     <>
       <PageHead title="Settings" />
       <Card title="Money" icon="wallet">
-        <div className="form-row">
+        <div className="form-row cols-3">
           <Field label="Your first name" htmlFor="st-name" hint="For the Hello in the menu">
             <input id="st-name" defaultValue={s.name ?? ''} maxLength={30} onBlur={(e) => saveSettings({ name: e.target.value.trim() })} />
           </Field>
