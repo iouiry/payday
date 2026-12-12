@@ -86,7 +86,7 @@ export function CategorySelect({ value, onChange, id }: { value: string; onChang
     <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
       {CATEGORIES.map((c) => (
         <option key={c.id} value={c.id}>
-          {c.emoji} {c.label}
+          {c.label}
         </option>
       ))}
     </select>

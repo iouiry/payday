@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { db } from '../db';
 import { CategoryIcon } from '../components/Icon';
 import { useAll, useMoney, useSettings } from '../hooks';
+import type { CSSProperties } from 'react';
 import { Amount, Bar, Card, Empty, PageHead, Stat } from '../components/ui';
 import { categoryLabel } from '../lib/categories';
 import { daysBetween, niceDate, today } from '../lib/dates';
@@ -25,6 +26,10 @@ export default function Overview() {
   const cats = cur.start ? byCategory(expenses.filter((e) => e.date >= cur.start! && e.date <= t)) : [];
   const daysToPay = next ? daysBetween(t, next.date) : null;
   const top = goals[0];
+  // Horizon: from the last payday to the next, filled up to today.
+  const spanDays = cur.start && next ? Math.max(1, daysBetween(cur.start, next.date)) : 0;
+  const passed = cur.start && spanDays ? Math.min(spanDays, Math.max(0, daysBetween(cur.start, t))) : 0;
+  const share = spanDays ? passed / spanDays : 0;
   const nextBill = bills
     .filter((b) => b.active)
     .map((b) => ({ b, date: nextCharge(b, t) }))
@@ -55,6 +60,40 @@ export default function Overview() {
         }
       />
 
+      {pace && cur.start && next && (
+        <section className="horizon" aria-label="Until your next payday">
+          <p className="hz-figure">
+            <span className="hz-num">
+              {money(pace.perDay)}
+            </span>
+            <span className="hz-unit">a day</span>
+          </p>
+          <p className="hz-sub">
+            Safe to spend each day for the next {pace.daysLeft} day{pace.daysLeft === 1 ? '' : 's'}, after {money(due)} of bills
+            {setAside > 0 && <> and {money(setAside)} set aside</>}.
+          </p>
+          <div
+            className="hz-track"
+            role="img"
+            aria-label={`Day ${passed} of ${spanDays} between paydays`}
+            style={{ '--p': share, '--days': spanDays } as CSSProperties}
+          >
+            <div className="hz-fill" />
+            <div className="hz-ticks" />
+            <div className="hz-rail">
+              <span className="hz-today" />
+            </div>
+          </div>
+          <div className="hz-ends">
+            <span>Paid {niceDate(cur.start)}</span>
+            <span>
+              <b>{daysToPay! > 0 ? `${daysToPay} day${daysToPay === 1 ? '' : 's'} to payday` : daysToPay === 0 ? 'Payday today' : 'Payday is late'}</b>
+            </span>
+            <span>{niceDate(next.date)}</span>
+          </div>
+        </section>
+      )}
+
       <div className="row row-wide">
         <Stat icon="wallet" label="Total balance" size="lg">
           <p className="value value-lg">
@@ -64,8 +103,6 @@ export default function Overview() {
         </Stat>
         {top ? (
           <Stat icon="home" label={`${top.name} · top goal`} className="hero">
-            <span className="hero-house" aria-hidden="true" />
-            <span className="hero-spark" aria-hidden="true" />
             <p className="value">
               <Amount value={top.saved} /> <span className="of">/ {money(top.target)}</span>
             </p>
@@ -77,8 +114,6 @@ export default function Overview() {
           </Stat>
         ) : (
           <Stat icon="home" label="Top goal" className="hero">
-            <span className="hero-house" aria-hidden="true" />
-            <span className="hero-spark" aria-hidden="true" />
             <p className="note">
               <Link to="/goals">Add a goal</Link>, like an emergency fund. It shows up here.
             </p>
@@ -97,15 +132,6 @@ export default function Overview() {
                 {money(cur.income.amount)} received {niceDate(cur.start!)} · spent {money(cur.spent)}
                 {cur.lent > 0 && <> · lent {money(cur.lent)}</>}
               </p>
-              {pace && (
-                <div className="pace">
-                  <span className="pace-num">{money(pace.perDay)}</span>
-                  <span className="muted">
-                    a day for {pace.daysLeft} day{pace.daysLeft === 1 ? '' : 's'}, after {money(due)} of bills
-                    {setAside > 0 && <> and {money(setAside)} to save</>}
-                  </span>
-                </div>
-              )}
               {cats.length > 0 && (
                 <ul className="cat-bars">
                   {cats.slice(0, 5).map((c) => (
@@ -129,6 +155,7 @@ export default function Overview() {
           )}
         </Stat>
         <div className="stack">
+{!(pace && cur.start && next) && (
           <Stat icon="income" label="Next payday">
             {next ? (
               <>
@@ -142,6 +169,7 @@ export default function Overview() {
               <Empty>Predicted after your first payment.</Empty>
             )}
           </Stat>
+          )}
           <Stat icon="calendar" label="Next subscription charge">
             {nextBill ? (
               <>

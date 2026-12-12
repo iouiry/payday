@@ -43,34 +43,8 @@ export default function App() {
   const theme = settings?.theme ?? defaultSettings().theme;
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#080a09' : '#f3f6f2');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0e1310' : '#f6f8f5');
   }, [theme]);
-
-  // The soft light on a card follows the pointer (as on the original sage dashboard).
-  useEffect(() => {
-    if (!window.matchMedia?.('(hover: hover)').matches) return;
-    let el: HTMLElement | null = null;
-    let x = 0;
-    let y = 0;
-    let queued = false;
-    const onMove = (ev: PointerEvent) => {
-      el = (ev.target as Element | null)?.closest?.('.card') as HTMLElement | null;
-      if (!el) return;
-      x = ev.clientX;
-      y = ev.clientY;
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => {
-        queued = false;
-        if (!el) return;
-        const r = el.getBoundingClientRect();
-        el.style.setProperty('--mx', `${Math.round(x - r.left)}px`);
-        el.style.setProperty('--my', `${Math.round(y - r.top)}px`);
-      });
-    };
-    document.addEventListener('pointermove', onMove, { passive: true });
-    return () => document.removeEventListener('pointermove', onMove);
-  }, []);
 
   const themeBtn = useRef<HTMLButtonElement>(null);
   function toggleTheme(dark: boolean) {
