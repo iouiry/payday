@@ -108,10 +108,10 @@ function ExpenseForm({ initial, onDone, submitLabel }: { initial?: Expense; onDo
             Cancel
           </button>
         )}
-        <span className="ok" role="status" aria-live="polite">
-          {saved && <span key={saved + amount} className="ok-pop">{saved}</span>}
-        </span>
       </div>
+      <p className="ok" role="status" aria-live="polite">
+        {saved && <span key={saved + amount} className="ok-pop">{saved}</span>}
+      </p>
     </form>
   );
 }
