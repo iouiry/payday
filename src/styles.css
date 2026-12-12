@@ -1,6 +1,6 @@
 /* Payday — the "sage + pages" look, measured from the original sage dashboard:
    mint page #f3f6f2, white 16px cards with a soft shadow, sage #8cc187 / soft #e3f2df / ink #2f6a2c,
-   a sage-gradient hero card, Switzer type, a 248px sidebar from 1024px and a sticky top menu below.
+   a sage-gradient hero card, Plus Jakarta Sans type, a 248px sidebar from 1024px and a sticky top menu below.
    Dark mode is the graphite look: near-black panels, spring-green accent #86e46b, silver buttons. */
 
 :root {
@@ -35,7 +35,7 @@
   --btn-line: #c4e2be;
   --tile-bg: #e3f2df;
   --tile-fg: #2f6a2c;
-  --font: 'Switzer', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light;
 }
 

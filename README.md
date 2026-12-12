@@ -64,7 +64,7 @@ Every push to `main` redeploys. The app uses hash URLs (`#/log`), so page reload
 
 ## How it's built
 
-React + TypeScript with Vite, React Router (hash routing), Dexie for IndexedDB, Recharts for charts, plain CSS, and vite-plugin-pwa for offline use. Type is [Switzer](https://www.fontshare.com/fonts/switzer) by Indian Type Foundry (free for personal and commercial use under the ITF Free Font License), bundled so the app works offline. The money maths lives in `src/lib/money.ts` and is covered by tests in `src/lib/money.test.ts`.
+React + TypeScript with Vite, React Router (hash routing), Dexie for IndexedDB, Recharts for charts, plain CSS, and vite-plugin-pwa for offline use. Type is [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) by Tokotype (SIL Open Font License 1.1), bundled so the app works offline. The money maths lives in `src/lib/money.ts` and is covered by tests in `src/lib/money.test.ts`.
 
 ```
 src/
