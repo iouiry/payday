@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState, type ReactNode } from 'react';
 import { CATEGORIES } from '../lib/categories';
 import { Icon } from './Icon';
@@ -11,7 +12,15 @@ export function PageHead({ title, sub, action }: { title: string; sub?: ReactNod
         <h1>{title}</h1>
         {sub && <p className="banner-sub">{sub}</p>}
       </div>
-      {action}
+      <div className="banner-actions">
+        {action}
+        {title !== 'Daily log' && (
+          <Link className="btn btn-lime head-add" to="/log">
+            <Icon name="plus" />
+            Add an expense
+          </Link>
+        )}
+      </div>
     </header>
   );
 }

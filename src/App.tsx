@@ -4,6 +4,8 @@ import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-route
 import { clearAllData, db, defaultSettings, saveSettings } from './db';
 import { SettingsContext } from './hooks';
 import { Icon, Logo } from './components/Icon';
+import { predictNextPayday } from './lib/money';
+import { daysBetween, niceDate, today } from './lib/dates';
 import Setup from './pages/Setup';
 import Overview from './pages/Overview';
 import DailyLog from './pages/DailyLog';
@@ -20,24 +22,25 @@ import SettingsPage from './pages/SettingsPage';
 const HistoryPage = lazy(() => import('./pages/History'));
 const HoursPage = lazy(() => import('./pages/Hours'));
 
-// Same order and icons as the original sage dashboard.
+// The menu, in two groups: day-to-day money, then plans and records.
 const NAV = [
-  { to: '/', label: 'Overview', icon: 'overview' },
-  { to: '/paydays', label: 'Paydays', icon: 'income' },
-  { to: '/calendar', label: 'Calendar', icon: 'calendar' },
-  { to: '/log', label: 'Daily log', icon: 'log' },
-  { to: '/budget', label: 'Budget', icon: 'budget' },
-  { to: '/goals', label: 'Goals', icon: 'goals' },
-  { to: '/subscriptions', label: 'Subscriptions', icon: 'subscriptions' },
-  { to: '/lent', label: 'Money lent', icon: 'lent' },
-  { to: '/wishlist', label: 'Wish list', icon: 'wishlist' },
-  { to: '/history', label: 'History', icon: 'history' },
-  { to: '/hours', label: 'Hours', icon: 'hours', optional: true },
-  { to: '/settings', label: 'Settings', icon: 'settings' },
+  { to: '/', label: 'Overview', icon: 'overview', group: 'Money' },
+  { to: '/log', label: 'Daily log', icon: 'log', group: 'Money' },
+  { to: '/paydays', label: 'Paydays', icon: 'income', group: 'Money' },
+  { to: '/calendar', label: 'Calendar', icon: 'calendar', group: 'Money' },
+  { to: '/budget', label: 'Budget', icon: 'budget', group: 'Money' },
+  { to: '/goals', label: 'Goals', icon: 'goals', group: 'Plans' },
+  { to: '/subscriptions', label: 'Subscriptions', icon: 'subscriptions', group: 'Plans' },
+  { to: '/lent', label: 'Money lent', icon: 'lent', group: 'Plans' },
+  { to: '/wishlist', label: 'Wish list', icon: 'wishlist', group: 'Plans' },
+  { to: '/history', label: 'History', icon: 'history', group: 'Plans' },
+  { to: '/hours', label: 'Hours', icon: 'hours', group: 'Plans', optional: true },
+  { to: '/settings', label: 'Settings', icon: 'settings', group: 'Plans' },
 ];
 
 export default function App() {
   const settings = useLiveQuery(async () => (await db.settings.get('app')) ?? null, []);
+  const incomes = useLiveQuery(() => db.incomes.toArray(), []) ?? [];
   const location = useLocation();
 
   const theme = settings?.theme ?? defaultSettings().theme;
@@ -70,6 +73,10 @@ export default function App() {
   if (!settings || !settings.setupDone) return <Setup existing={settings} />;
 
   const dark = theme === 'dark';
+  const nextPay = predictNextPayday(incomes, settings.incomePattern, settings.incomeEveryDays);
+  const daysToPay = nextPay ? daysBetween(today(), nextPay.date) : null;
+  const initial = (settings.name || 'You').trim().charAt(0).toUpperCase();
+  const groups = [...new Set(nav.map((n) => n.group))];
 
   return (
     <SettingsContext.Provider value={settings}>
@@ -85,16 +92,39 @@ export default function App() {
               <span>Paydays, tracked</span>
             </div>
           </div>
-          <div className="me">Hello{settings.name ? `, ${settings.name}` : ''}</div>
           <nav className="nav" aria-label="Pages">
-            {nav.map((n) => (
-              <NavLink key={n.to} to={n.to} end={n.to === '/'}>
-                <Icon name={n.icon} />
-                {n.label}
-              </NavLink>
+            {groups.map((g) => (
+              <div className="nav-group" key={g}>
+                <span className="nav-label">{g}</span>
+                {nav
+                  .filter((n) => n.group === g)
+                  .map((n) => (
+                    <NavLink key={n.to} to={n.to} end={n.to === '/'}>
+                      <Icon name={n.icon} />
+                      {n.label}
+                    </NavLink>
+                  ))}
+              </div>
             ))}
           </nav>
+          <div className="side-card">
+            <span className="side-card-ico" aria-hidden="true">
+              <Icon name="income" />
+            </span>
+            <b>{nextPay ? (daysToPay! > 0 ? `Payday in ${daysToPay} day${daysToPay === 1 ? '' : 's'}` : daysToPay === 0 ? 'Payday is today' : 'Payday is late') : 'No payday yet'}</b>
+            <span>{nextPay ? `Expected ${niceDate(nextPay.date)}. Record it the day it arrives.` : 'Record a payment and Payday predicts the next one.'}</span>
+            <Link className="btn btn-lime btn-sm" to="/paydays">
+              Record a payment
+            </Link>
+          </div>
           <div className="side-foot">
+            <span className="avatar" aria-hidden="true">
+              {initial}
+            </span>
+            <span className="me">
+              <b>{settings.name || 'Hello'}</b>
+              <span>{settings.currency}</span>
+            </span>
             <button
               ref={themeBtn}
               type="button"
