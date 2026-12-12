@@ -6,6 +6,7 @@ import type { Goal } from '../types';
 import { Amount, Bar, Card, DeleteButton, Empty, Field, PageHead, parseAmount } from '../components/ui';
 import { daysBetween, niceDate, today } from '../lib/dates';
 import { round2 } from '../lib/money';
+import { coinBurst } from '../lib/celebrate';
 
 function GoalCard({ g }: { g: Goal }) {
   const money = useMoney();
@@ -15,14 +16,16 @@ function GoalCard({ g }: { g: Goal }) {
   const days = g.targetDate ? daysBetween(today(), g.targetDate) : null;
   const perMonth = days && days > 0 ? round2(left / (days / 30.44)) : null;
 
-  function change(sign: 1 | -1) {
+  function change(sign: 1 | -1, button: HTMLElement) {
     const n = parseAmount(add);
     if (Number.isNaN(n) || n <= 0) {
       setErr('Type an amount first.');
       return;
     }
     setErr('');
-    db.goals.update(g.id!, { saved: Math.max(0, round2(g.saved + sign * n)) });
+    const next = Math.max(0, round2(g.saved + sign * n));
+    db.goals.update(g.id!, { saved: next });
+    if (sign === 1 && g.saved < g.target && next >= g.target) coinBurst(button);
     setAdd('');
   }
 
@@ -43,10 +46,10 @@ function GoalCard({ g }: { g: Goal }) {
       </p>
       <div className="inline-add">
         <input className="input-sm" inputMode="decimal" aria-label={`Amount for ${g.name}`} placeholder="Amount" value={add} onChange={(e) => setAdd(e.target.value)} />
-        <button type="button" className="btn btn-soft btn-sm" onClick={() => change(1)}>
+        <button type="button" className="btn btn-soft btn-sm" onClick={(e) => change(1, e.currentTarget)}>
           Add
         </button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => change(-1)}>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={(e) => change(-1, e.currentTarget)}>
           Take out
         </button>
       </div>

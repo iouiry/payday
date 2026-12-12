@@ -1,10 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { db } from '../db';
 import { useMoney, useSettings } from '../hooks';
 import { Card, DeleteButton, Empty, Field, PageHead, parseAmount } from '../components/ui';
 import { daysBetween, niceDate, today } from '../lib/dates';
 import { predictNextPayday, round2 } from '../lib/money';
+import { coinBurst } from '../lib/celebrate';
 
 export default function IncomePage() {
   const s = useSettings();
@@ -15,6 +16,7 @@ export default function IncomePage() {
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [saved, setSaved] = useState('');
+  const submitRef = useRef<HTMLButtonElement>(null);
   if (!rows) return null;
 
   const next = predictNextPayday(rows, s.incomePattern, s.incomeEveryDays);
@@ -32,6 +34,7 @@ export default function IncomePage() {
     await db.incomes.add({ amount: a, date, note: note.trim() });
     setSaved(`Recorded ${money(a)} on ${niceDate(date)}.`);
     setNote('');
+    coinBurst(submitRef.current);
   }
 
   return (
@@ -55,11 +58,11 @@ export default function IncomePage() {
               </p>
             )}
             <div className="form-actions">
-              <button className="btn btn-primary btn-plus" type="submit">
+              <button ref={submitRef} className="btn btn-primary btn-plus" type="submit">
                 Record payment
               </button>
               <span className="ok" role="status" aria-live="polite">
-                {saved}
+                {saved && <span key={saved} className="ok-pop">{saved}</span>}
               </span>
             </div>
           </form>

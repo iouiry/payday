@@ -71,7 +71,7 @@ export function Stat({ icon, label, children, className = '', size = 'md' }: { i
 export function Bar({ value, max, tone = 'ok', label }: { value: number; max: number; tone?: 'ok' | 'warn' | 'bad'; label: string }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
   return (
-    <div className={`bar bar-${tone}`} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
+    <div className={`bar bar-${tone}${pct >= 100 ? ' bar-done' : ''}`} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
       <div style={{ width: `${pct}%` }} />
     </div>
   );
