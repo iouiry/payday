@@ -1,6 +1,6 @@
 // Local database in the browser (IndexedDB via Dexie). Nothing is ever sent anywhere.
 import Dexie, { type EntityTable } from 'dexie';
-import type { Bill, BudgetPlan, Expense, Goal, HoursWeek, Income, Loan, Settings, Wish } from './types';
+import type { Bill, BudgetPlan, Expense, Goal, Income, Loan, Settings, Wish } from './types';
 import { today } from './lib/dates';
 
 export class PaydayDB extends Dexie {
@@ -12,7 +12,6 @@ export class PaydayDB extends Dexie {
   goals!: EntityTable<Goal, 'id'>;
   loans!: EntityTable<Loan, 'id'>;
   wishes!: EntityTable<Wish, 'id'>;
-  hours!: EntityTable<HoursWeek, 'id'>;
 
   constructor() {
     super('payday');
@@ -27,12 +26,14 @@ export class PaydayDB extends Dexie {
       wishes: '++id, status',
       hours: '++id, &weekStart',
     });
+    // v2: the Work hours page was removed from Payday; drop its table.
+    this.version(2).stores({ hours: null });
   }
 }
 
 export const db = new PaydayDB();
 
-export const DATA_TABLES = ['expenses', 'incomes', 'bills', 'budgets', 'goals', 'loans', 'wishes', 'hours'] as const;
+export const DATA_TABLES = ['expenses', 'incomes', 'bills', 'budgets', 'goals', 'loans', 'wishes'] as const;
 export type DataTable = (typeof DATA_TABLES)[number];
 
 export function defaultSettings(): Settings {
@@ -48,9 +49,6 @@ export function defaultSettings(): Settings {
     startingBalance: 0,
     startingDate: today(),
     theme: 'light',
-    hoursEnabled: false,
-    hoursTarget: 40,
-    hourlyRate: 0,
     isSample: false,
   };
 }

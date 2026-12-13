@@ -15,9 +15,6 @@ export interface Settings {
   startingBalance: number; // money they had on startingDate
   startingDate: string;
   theme: 'light' | 'dark';
-  hoursEnabled: boolean;
-  hoursTarget: number; // hours per week
-  hourlyRate: number; // in the user's currency
   isSample: boolean; // true while the sample data is loaded
 }
 
@@ -82,8 +79,3 @@ export interface Wish {
   boughtAt: string | null;
 }
 
-export interface HoursWeek {
-  id?: number;
-  weekStart: string; // Monday
-  worked: number;
-}

@@ -23,7 +23,6 @@ It runs entirely in your browser. No account, no server, no tracking.
 - **Money lent**: who owes you what, and what's been paid back.
 - **Wish list**: things you want, with a photo, price and money set aside so far.
 - **History**: income, spending, money lent and what you kept, month by month.
-- **Work hours** (optional): for hourly workers, hours per week vs. your goal and the money missed hours cost you.
 - Light and dark mode, works on phones and computers, installable as an app and usable offline.
 - **Export / import** a JSON backup, or export CSV files for a spreadsheet.
 

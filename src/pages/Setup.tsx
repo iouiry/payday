@@ -23,8 +23,6 @@ export default function Setup({ existing }: { existing: Settings | null }) {
   const [income, setIncome] = useState('');
   const [budget, setBudget] = useState('');
   const [balance, setBalance] = useState('');
-  const [hours, setHours] = useState(false);
-  const [rate, setRate] = useState('');
   const [goals, setGoals] = useState<GoalDraft[]>([{ name: 'Emergency fund', target: '', date: '' }]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -36,8 +34,7 @@ export default function Setup({ existing }: { existing: Settings | null }) {
     const inc = parseAmount(income || '0');
     const bud = budget ? parseAmount(budget) : inc;
     const bal = parseAmount(balance || '0');
-    const r = parseAmount(rate || '0');
-    if ([inc, bud, bal, r].some(Number.isNaN)) {
+    if ([inc, bud, bal].some(Number.isNaN)) {
       setError('Amounts must be numbers, like 1500 or 1500.50.');
       return;
     }
@@ -59,8 +56,6 @@ export default function Setup({ existing }: { existing: Settings | null }) {
       monthlyBudget: bud,
       startingBalance: bal,
       startingDate: today(),
-      hoursEnabled: hours,
-      hourlyRate: r,
       isSample: false,
       setupDone: true,
     });
@@ -146,15 +141,6 @@ export default function Setup({ existing }: { existing: Settings | null }) {
               </button>
             )}
           </fieldset>
-
-          <label className="check">
-            <input type="checkbox" checked={hours} onChange={(e) => setHours(e.target.checked)} /> I'm paid by the hour (adds a Work hours page)
-          </label>
-          {hours && (
-            <Field label={`Hourly rate (${currency})`} htmlFor="s-rate">
-              <input id="s-rate" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} placeholder="e.g. 12" />
-            </Field>
-          )}
 
           {error && (
             <p className="error" role="alert">

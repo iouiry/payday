@@ -1,7 +1,7 @@
 // Made-up sample data so people can try the app. Clearly marked: the app shows a
 // "Sample data" banner while it is loaded, and one click removes it.
 import { clearAllData, db, saveSettings } from '../db';
-import { addDays, addMonths, today, weekStart } from './dates';
+import { addDays, addMonths, today } from './dates';
 
 export async function loadSampleData(currency: string): Promise<void> {
   const t = today();
@@ -62,9 +62,6 @@ export async function loadSampleData(currency: string): Promise<void> {
     { name: 'Running shoes', price: 80, saved: 0, photo: null, status: 'want', addedAt: addDays(t, -10), boughtAt: null },
   ]);
 
-  const mon = weekStart(t);
-  await db.hours.bulkAdd([-3, -2, -1].map((w, i) => ({ weekStart: addDays(mon, w * 7), worked: [40, 34, 38][i] })));
-
   await saveSettings({
     setupDone: true,
     isSample: true,
@@ -75,8 +72,5 @@ export async function loadSampleData(currency: string): Promise<void> {
     monthlyBudget: 1500,
     startingBalance: 400,
     startingDate: addDays(t, -90),
-    hoursEnabled: true,
-    hoursTarget: 40,
-    hourlyRate: 11,
   });
 }

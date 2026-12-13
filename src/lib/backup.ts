@@ -53,7 +53,12 @@ export async function restoreBackup(b: Backup): Promise<void> {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if (rows.length) await (db[t] as any).bulkAdd(rows);
     }
-    if (b.settings) await db.settings.put({ ...b.settings, id: 'app' });
+    if (b.settings) {
+      // Older backups carry settings for the removed Work hours page; leave them out.
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { hoursEnabled, hoursTarget, hourlyRate, ...settings } = b.settings as Settings & Record<string, unknown>;
+      await db.settings.put({ ...settings, id: 'app' });
+    }
   });
 }
 
@@ -78,7 +83,6 @@ export const CSV_COLUMNS: Record<DataTable, string[]> = {
   goals: ['name', 'target', 'saved', 'targetDate'],
   loans: ['date', 'person', 'amount', 'repaid', 'note'],
   wishes: ['name', 'price', 'saved', 'status', 'addedAt', 'boughtAt'],
-  hours: ['weekStart', 'worked'],
 };
 
 export function download(filename: string, content: string, type: string): void {

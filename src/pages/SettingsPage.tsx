@@ -98,10 +98,7 @@ export default function SettingsPage() {
           </Field>
         </div>
       </Card>
-      <Card title="Pages" icon="overview">
-        <label className="check">
-          <input type="checkbox" checked={s.hoursEnabled} onChange={(e) => saveSettings({ hoursEnabled: e.target.checked })} /> Work hours page (for people paid by the hour)
-        </label>
+      <Card title="Look" icon="overview">
         <label className="check">
           <input type="checkbox" checked={s.theme === 'dark'} onChange={(e) => saveSettings({ theme: e.target.checked ? 'dark' : 'light' })} /> Dark mode
         </label>

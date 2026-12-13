@@ -20,7 +20,6 @@ import SettingsPage from './pages/SettingsPage';
 
 // Pages with charts load on demand to keep the first load small.
 const HistoryPage = lazy(() => import('./pages/History'));
-const HoursPage = lazy(() => import('./pages/Hours'));
 
 // The menu, in two groups: day-to-day money, then plans and records.
 const NAV = [
@@ -34,7 +33,6 @@ const NAV = [
   { to: '/lent', label: 'Money lent', icon: 'lent', group: 'Plans' },
   { to: '/wishlist', label: 'Wish list', icon: 'wishlist', group: 'Plans' },
   { to: '/history', label: 'History', icon: 'history', group: 'Plans' },
-  { to: '/hours', label: 'Hours', icon: 'hours', group: 'Plans', optional: true },
   { to: '/settings', label: 'Settings', icon: 'settings', group: 'Plans' },
 ];
 
@@ -62,7 +60,7 @@ export default function App() {
     setTimeout(() => btn?.classList.remove('is-flip'), 650);
   }
 
-  const nav = NAV.filter((n) => !n.optional || settings?.hoursEnabled);
+  const nav = NAV;
   const current = nav.find((n) => n.to === location.pathname);
   useEffect(() => {
     document.title = current && current.to !== '/' ? `${current.label} · Payday` : 'Payday';
@@ -208,7 +206,6 @@ export default function App() {
               <Route path="/lent" element={<LentPage />} />
               <Route path="/wishlist" element={<WishlistPage />} />
               <Route path="/history" element={<HistoryPage />} />
-              {settings.hoursEnabled && <Route path="/hours" element={<HoursPage />} />}
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
