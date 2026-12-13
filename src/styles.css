@@ -813,3 +813,63 @@ small { font-size: max(12px, 0.85em); }
   @keyframes landed-ico { from { transform: scale(0.8); background: var(--lime); color: var(--on-lime); } }
   .list-row.just-added .ico { animation: landed-ico 0.45s var(--ease) both; }
 }
+
+/* ===================== Colour layer =====================
+   One family of soft pastels beside the lime. Each category owns a colour and carries it
+   wherever it appears (icon tile, chip, bar), so colour means something: it's the category.
+   Families: lime, sky, peach, lilac, rose, butter, teal; "other" stays grey. */
+:root {
+  --lime-bg: #e9f8d3;  --lime-fg: #3d6b12;  --lime-bar: #8fcf5a;
+  --sky-bg: #dcefff;   --sky-fg: #1f5f99;   --sky-bar: #6fb3f0;
+  --peach-bg: #ffe6d5; --peach-fg: #a24a14; --peach-bar: #f5a56e;
+  --lilac-bg: #ece6ff; --lilac-fg: #5a3fb0; --lilac-bar: #a990f0;
+  --rose-bg: #ffe0e8;  --rose-fg: #a8304f;  --rose-bar: #ef8aa5;
+  --butter-bg: #fff1bd; --butter-fg: #745500; --butter-bar: #f2c94c;
+  --teal-bg: #d6f3ee;  --teal-fg: #11695e;  --teal-bar: #4fc1ad;
+}
+[data-theme='dark'] {
+  --lime-bg: rgba(143, 207, 90, 0.16);  --lime-fg: #c5ef7c;  --lime-bar: #a6dd6e;
+  --sky-bg: rgba(111, 179, 240, 0.16);  --sky-fg: #a9d4ff;   --sky-bar: #6fb3f0;
+  --peach-bg: rgba(245, 165, 110, 0.16); --peach-fg: #ffbf94; --peach-bar: #f5a56e;
+  --lilac-bg: rgba(169, 144, 240, 0.18); --lilac-fg: #cbbcff; --lilac-bar: #a990f0;
+  --rose-bg: rgba(239, 138, 165, 0.16);  --rose-fg: #ffb3c6;  --rose-bar: #ef8aa5;
+  --butter-bg: rgba(242, 201, 76, 0.15); --butter-fg: #ffdd73; --butter-bar: #f2c94c;
+  --teal-bg: rgba(79, 193, 173, 0.16);   --teal-fg: #8fe3d3;  --teal-bar: #4fc1ad;
+}
+
+/* Which family each category belongs to. Set on whatever holds the category icon. */
+:where(.list-row, .cat-bars > li, .ico, .chip, .budget-row, li):has([data-cat='groceries'], [data-cat='other-lime']) { --t-bg: var(--lime-bg); --t-fg: var(--lime-fg); --t-bar: var(--lime-bar); }
+:where(.list-row, .cat-bars > li, .ico, .chip, .budget-row, li):has([data-cat='transport'], [data-cat='travel'], [data-cat='phone_internet']) { --t-bg: var(--sky-bg); --t-fg: var(--sky-fg); --t-bar: var(--sky-bar); }
+:where(.list-row, .cat-bars > li, .ico, .chip, .budget-row, li):has([data-cat='dining'], [data-cat='gifts']) { --t-bg: var(--peach-bg); --t-fg: var(--peach-fg); --t-bar: var(--peach-bar); }
+:where(.list-row, .cat-bars > li, .ico, .chip, .budget-row, li):has([data-cat='entertainment'], [data-cat='subscriptions'], [data-cat='education']) { --t-bg: var(--lilac-bg); --t-fg: var(--lilac-fg); --t-bar: var(--lilac-bar); }
+:where(.list-row, .cat-bars > li, .ico, .chip, .budget-row, li):has([data-cat='health'], [data-cat='family'], [data-cat='friends']) { --t-bg: var(--rose-bg); --t-fg: var(--rose-fg); --t-bar: var(--rose-bar); }
+:where(.list-row, .cat-bars > li, .ico, .chip, .budget-row, li):has([data-cat='rent'], [data-cat='utilities'], [data-cat='clothing']) { --t-bg: var(--butter-bg); --t-fg: var(--butter-fg); --t-bar: var(--butter-bar); }
+:where(.list-row, .cat-bars > li, .ico, .chip, .budget-row, li):has([data-cat='debt_payment'], [data-cat='insurance']) { --t-bg: var(--teal-bg); --t-fg: var(--teal-fg); --t-bar: var(--teal-bar); }
+/* Payments in are always lime */
+.list-row:has(.ico-in), .ico-in { --t-bg: var(--lime-bg); --t-fg: var(--lime-fg); --t-bar: var(--lime-bar); }
+
+/* Icon tiles fill with the category colour */
+.ico:has(.cat-ico), .ico-in, [data-theme='dark'] .ico:has(.cat-ico), [data-theme='dark'] .ico-in {
+  background: var(--t-bg, var(--chip)); border-color: transparent;
+}
+.ico .cat-ico, .ico-in .ico-svg { color: var(--t-fg, var(--muted)); }
+/* Small inline icons (bars, chips) take the ink colour */
+.cat-bars .cat-ico, .chip .cat-ico { color: var(--t-fg, var(--muted)); }
+/* Category chips in the activity table and the quick picks */
+.table-list .chip.static { background: var(--t-bg, var(--chip)); color: var(--t-fg, var(--fg)); }
+.picks .chip:has(.cat-ico) { background: var(--t-bg, var(--chip)); color: var(--t-fg, var(--fg)); }
+/* Where it went: each bar in its category's colour */
+.cat-bars .bar > div { background: var(--t-bar, var(--sage)); }
+
+/* KPI icon squares: one colour each, so the four numbers are told apart at a glance */
+.kpis .kpi:nth-child(1) { --t-bg: var(--sky-bg); --t-fg: var(--sky-fg); }
+.kpis .kpi:nth-child(2) { --t-bg: var(--lime-bg); --t-fg: var(--lime-fg); }
+.kpis .kpi:nth-child(3) { --t-bg: var(--peach-bg); --t-fg: var(--peach-fg); }
+.kpis .kpi:nth-child(4) { --t-bg: var(--lilac-bg); --t-fg: var(--lilac-fg); }
+.kpi-ico { background: var(--t-bg); color: var(--t-fg); border-color: transparent; }
+.kpi-ico .ico-svg { color: var(--t-fg); }
+
+/* Sidebar payday card in soft lime */
+.side-card { background: var(--lime-bg); border-color: transparent; }
+.side-card b { color: var(--lime-fg); }
+[data-theme='dark'] .side-card b { color: var(--fg); }

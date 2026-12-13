@@ -78,6 +78,6 @@ const CATEGORY_ICONS: Record<string, string> = {
 
 export function CategoryIcon({ id }: { id: string }) {
   return (
-    <svg className="ico-svg cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: CATEGORY_ICONS[id] ?? CATEGORY_ICONS.other }} />
+    <svg className="ico-svg cat-ico" data-cat={CATEGORY_ICONS[id] ? id : 'other'} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: CATEGORY_ICONS[id] ?? CATEGORY_ICONS.other }} />
   );
 }
