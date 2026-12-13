@@ -777,3 +777,39 @@ small { font-size: max(12px, 0.85em); }
 .list > li.list-row:hover, .list > li.list-row:hover + li.list-row { border-top-color: transparent; }
 .list > li.list-row:hover::before, .list > li.list-row:hover + li.list-row::before { opacity: 0; }
 .day-head { margin-bottom: 4px; }
+
+/* ===================== Alive layer =====================
+   One orchestrated moment (Overview figures roll in with the horizon) and motion that
+   answers what you do (the menu pill slides to your page, a new entry glows as it lands). */
+
+/* Rolling figures: each digit is a 0–9 strip moved by its own height share. */
+.roll { display: inline-flex; position: relative; }
+.roll-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.roll-face { display: inline-flex; font-variant-numeric: tabular-nums; }
+.roll-ch { display: inline-block; }
+.roll-d { display: inline-block; height: 1.2em; line-height: 1.2em; overflow: hidden; }
+.roll-strip { display: flex; flex-direction: column; transform: translateY(calc(var(--d) * -10%)); }
+.roll-strip > span { height: 1.2em; }
+.kpi-value { line-height: 1.2; }
+@media (prefers-reduced-motion: no-preference) {
+  .roll-strip { transition: transform 0.5s var(--ease); }
+  .roll-intro .roll-strip { animation: roll-in 0.9s var(--ease) calc(0.15s + var(--i) * 45ms) both; }
+  @keyframes roll-in { from { transform: translateY(0); } }
+}
+
+/* Sliding menu pill */
+.nav { position: relative; }
+.nav a { position: relative; z-index: 1; }
+.nav-pill { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 12px; background: var(--lime); pointer-events: none; opacity: 0; }
+.nav.has-pill a.active, [data-theme='dark'] .nav.has-pill a.active { background: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .nav.has-pill .nav-pill { transition: transform 0.28s var(--ease), width 0.28s var(--ease), height 0.28s var(--ease); }
+}
+
+/* A new log entry glows once as it lands */
+@keyframes landed { from { background-color: var(--lime-soft); } to { background-color: transparent; } }
+.list-row.just-added { animation: landed 1.6s ease-out both; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes landed-ico { from { transform: scale(0.8); background: var(--lime); color: var(--on-lime); } }
+  .list-row.just-added .ico { animation: landed-ico 0.45s var(--ease) both; }
+}

@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { clearAllData, db, defaultSettings, saveSettings } from './db';
 import { SettingsContext } from './hooks';
@@ -69,6 +69,39 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [current]);
 
+  // The lime pill sits under the current page's link and slides when you pick another page.
+  const navRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+  const shellReady = !!settings?.setupDone;
+  useLayoutEffect(() => {
+    const navEl = navRef.current;
+    const pill = pillRef.current;
+    if (!navEl || !pill) return;
+    const place = () => {
+      const a = navEl.querySelector<HTMLAnchorElement>('a.active');
+      if (!a) {
+        pill.style.opacity = '0';
+        return;
+      }
+      pill.style.opacity = '1';
+      pill.style.width = `${a.offsetWidth}px`;
+      pill.style.height = `${a.offsetHeight}px`;
+      pill.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+    };
+    place();
+    // Phones: the menu scrolls sideways, so bring the current page's tab into view.
+    const active = navEl.querySelector<HTMLAnchorElement>('a.active');
+    if (active && navEl.scrollWidth > navEl.clientWidth) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      navEl.scrollTo({ left: active.offsetLeft - (navEl.clientWidth - active.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+    }
+    // First placement is instant; moves after that slide.
+    requestAnimationFrame(() => navEl.classList.add('has-pill'));
+    const ro = new ResizeObserver(place);
+    ro.observe(navEl);
+    return () => ro.disconnect();
+  }, [location.pathname, shellReady, nav.length]);
+
   if (settings === undefined) return <div className="loading">Loading…</div>;
   if (!settings || !settings.setupDone) return <Setup existing={settings} />;
 
@@ -92,7 +125,8 @@ export default function App() {
               <span>Paydays, tracked</span>
             </div>
           </div>
-          <nav className="nav" aria-label="Pages">
+          <nav className="nav" aria-label="Pages" ref={navRef}>
+            <span className="nav-pill" ref={pillRef} aria-hidden="true" />
             {groups.map((g) => (
               <div className="nav-group" key={g}>
                 <span className="nav-label">{g}</span>

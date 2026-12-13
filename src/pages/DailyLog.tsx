@@ -148,7 +148,7 @@ export default function DailyLog() {
                     <ExpenseForm initial={e} submitLabel="Save" onDone={() => setEditing(null)} />
                   </li>
                 ) : (
-                  <li key={e.id} className="list-row">
+                  <li key={e.id} className={`list-row${isFresh(e.createdAt) ? ' just-added' : ''}`}>
                     <span className="ico" aria-hidden="true">
                       <CategoryIcon id={e.category} />
                     </span>
@@ -177,4 +177,9 @@ export default function DailyLog() {
       </Card>
     </>
   );
+}
+
+/** Added in the last few seconds: the row glows once when it lands in the list. */
+function isFresh(createdAt?: string) {
+  return !!createdAt && Date.now() - Date.parse(createdAt) < 4000;
 }

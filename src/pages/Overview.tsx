@@ -1,10 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../db';
 import { CategoryIcon, Icon } from '../components/Icon';
 import { useAll, useMoney, useSettings } from '../hooks';
 import { Bar, Card, Empty, PageHead } from '../components/ui';
+import { Rolling } from '../components/Rolling';
+
+// The digits roll in only on the first Overview of a visit, not on every return.
+let rolledThisVisit = false;
 import { categoryLabel } from '../lib/categories';
 import { daysBetween, niceDate, today } from '../lib/dates';
 import { balance, billsDueBefore, byCategory, currentIncome, dailyPace, nextCharge, predictNextPayday, round2 } from '../lib/money';
@@ -32,7 +36,12 @@ export default function Overview() {
   const money = useMoney();
   const { ready, expenses, incomes, loans, bills } = useAll();
   const goals = useLiveQuery(() => db.goals.toArray(), []) ?? [];
+  const [intro] = useState(() => !rolledThisVisit);
+  useEffect(() => {
+    if (ready) rolledThisVisit = true;
+  }, [ready]);
   if (!ready) return null;
+  const roll = (text: string) => <Rolling text={text} intro={intro} />;
 
   const t = today();
   const bal = balance(s.startingBalance, s.startingDate, expenses, incomes, loans);
@@ -79,16 +88,16 @@ export default function Overview() {
       />
 
       <div className="kpis">
-        <Kpi icon="wallet" label="Total balance" value={money(bal)} />
+        <Kpi icon="wallet" label="Total balance" value={roll(money(bal))} />
         <Kpi
           icon="bin"
           label="Left from this income"
-          value={cur.income ? money(cur.left) : '—'}
+          value={cur.income ? roll(money(cur.left)) : '—'}
           tone={cur.left < 0 ? 'neg' : undefined}
           pill={cur.income ? `of ${money(cur.income.amount)}` : undefined}
         />
-        <Kpi icon="income" label="Safe to spend a day" value={pace ? money(pace.perDay) : '—'} pill={pace ? `${pace.daysLeft} days` : undefined} />
-        <Kpi icon="goals" label={top ? top.name : 'Top goal'} value={top ? money(top.saved) : '—'} pill={top ? `${topPct}%` : undefined} />
+        <Kpi icon="income" label="Safe to spend a day" value={pace ? roll(money(pace.perDay)) : '—'} pill={pace ? `${pace.daysLeft} days` : undefined} />
+        <Kpi icon="goals" label={top ? top.name : 'Top goal'} value={top ? roll(money(top.saved)) : '—'} pill={top ? `${topPct}%` : undefined} />
       </div>
 
       <div className="row row-wide">
