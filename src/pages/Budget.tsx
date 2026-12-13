@@ -109,7 +109,7 @@ export default function BudgetPage() {
             <CategorySelect id="b-new" value={unplanned.some((u) => u.id === newCat) ? newCat : unplanned[0].id} onChange={setNewCat} />
             <button
               type="button"
-              className="btn btn-soft btn-plus"
+              className="btn btn-primary btn-plus"
               onClick={() => {
                 const c = unplanned.some((u) => u.id === newCat) ? newCat : unplanned[0].id;
                 db.budgets.put({ category: c, planned: 0 });

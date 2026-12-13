@@ -86,7 +86,7 @@ export default function GoalsPage() {
 
   return (
     <>
-      <PageHead title="Goals" sub="Money you're putting aside. Add to a goal when you actually move the money." />
+      <PageHead title="Goals" sub="Money you're putting aside. Add to a goal on the day you move the money into savings." />
       {goals.length === 0 && <Empty>No goals yet. A small emergency fund is a good first one.</Empty>}
       <div className="grid-cards">
         {goals.map((g) => (

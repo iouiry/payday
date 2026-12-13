@@ -15,7 +15,8 @@ export function PageHead({ title, sub, action }: { title: string; sub?: ReactNod
       <div className="banner-actions">
         {action}
         {title !== 'Daily log' && (
-          <Link className="btn btn-lime head-add" to="/log">
+          // One filled button per screen: lime only on Overview, where adding an expense is the main action.
+          <Link className={`btn ${title === 'Overview' ? 'btn-lime' : 'btn-line'} head-add`} to="/log">
             <Icon name="plus" />
             Add an expense
           </Link>

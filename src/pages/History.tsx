@@ -31,14 +31,14 @@ export default function HistoryPage() {
               <ResponsiveContainer width="100%" height={260}>
                 <BarChart data={chart} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid vertical={false} stroke="var(--grid)" />
-                  <XAxis dataKey="name" tick={{ fill: 'var(--muted)', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: 'var(--muted)', fontSize: 12 }} axisLine={false} tickLine={false} width={48} />
+                  <XAxis dataKey="name" tick={{ fill: 'var(--muted)', fontSize: 13 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: 'var(--muted)', fontSize: 13 }} axisLine={false} tickLine={false} width={48} />
                   <Tooltip
                     formatter={(v) => money(Number(v))}
                     contentStyle={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 12, color: 'var(--fg)' }}
                     cursor={{ fill: 'var(--soft)' }}
                   />
-                  <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span style={{ color: 'var(--fg)' }}>{v}</span>} />
+                  <Legend wrapperStyle={{ fontSize: 13 }} formatter={(v) => <span style={{ color: 'var(--fg)' }}>{v}</span>} />
                   <RBar dataKey="Income" fill="var(--sage)" radius={[6, 6, 0, 0]} />
                   <RBar dataKey="Spent" fill="var(--chart-2)" radius={[6, 6, 0, 0]} />
                   <RBar dataKey="Lent" fill="var(--chart-3)" radius={[6, 6, 0, 0]} />

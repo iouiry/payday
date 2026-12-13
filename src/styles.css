@@ -115,7 +115,7 @@ button, input, select { font: inherit; color: inherit; }
 }
 .brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
 .brand b { display: block; font-size: 17px; font-weight: 600; line-height: 1.3; }
-.brand span { display: block; font-size: 12px; color: var(--muted); }
+.brand span { display: block; font-size: 13px; color: var(--muted); }
 .brand-lg b { font-size: 22px; }
 .logo { flex: none; }
 .me { display: none; }
@@ -141,7 +141,7 @@ button, input, select { font: inherit; color: inherit; }
 .theme-btn:hover { box-shadow: 0 0 0 3px rgba(140, 193, 135, 0.25); }
 .add-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
-  padding: 11px 18px 11px 14px; border-radius: 12px; font-size: 12px; line-height: 1.45;
+  padding: 11px 18px 11px 14px; border-radius: 12px; font-size: 13px; line-height: 1.45;
   background: var(--btn-bg); color: var(--btn-fg); border: 1px solid var(--btn-line); text-decoration: none;
 }
 .add-btn::before {
@@ -157,7 +157,7 @@ button, input, select { font: inherit; color: inherit; }
 
 .main { padding: 0 12px 24px; max-width: 1180px; margin: 0 auto; display: grid; gap: 18px; }
 .main > * { min-width: 0; }
-.foot { text-align: center; font-size: 0.8rem; color: var(--muted); padding: 1.5rem 0 0.5rem; }
+.foot { text-align: center; font-size: 13px; color: var(--muted); padding: 1.5rem 0 0.5rem; }
 
 /* Computers: fixed-width sidebar that stays put while the page scrolls */
 @media (min-width: 1024px) {
@@ -287,10 +287,10 @@ button, input, select { font: inherit; color: inherit; }
 .day { margin-bottom: 0.75rem; }
 .day-head { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 500; padding: 0.4rem 0; color: var(--muted); border-bottom: 1px solid var(--line); margin-bottom: 8px; }
 .editing { background: var(--soft); border-radius: 16px; padding: 12px !important; }
-.date-pill { font-size: 0.8rem; font-weight: 500; background: var(--sage-soft); color: var(--sage-deep); padding: 0.2rem 0.6rem; border-radius: 999px; min-width: 4.5rem; text-align: center; }
+.date-pill { font-size: 13px; font-weight: 500; background: var(--sage-soft); color: var(--sage-deep); padding: 0.2rem 0.6rem; border-radius: 999px; min-width: 4.5rem; text-align: center; }
 .total-line { margin: 0.75rem 0 0; text-align: right; }
 .mini-stats { display: flex; gap: 2rem; margin: 0.75rem 0 0; }
-.mini-stats dt { font-size: 0.8rem; color: var(--muted); }
+.mini-stats dt { font-size: 13px; color: var(--muted); }
 .mini-stats dd { margin: 0; font-weight: 500; }
 .section-title { margin: 0; font-size: 17.28px; }
 
@@ -323,8 +323,8 @@ button, input, select { font: inherit; color: inherit; }
 .card form:not(.bare) { background: var(--form); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
 .setup-card form { background: transparent !important; border: 0 !important; padding: 0 !important; }
 .field { display: grid; gap: 5px; border: 0; padding: 0; margin: 0; min-width: 0; align-content: start; }
-.field label, .field legend { font-size: 11px; color: var(--muted); padding: 0; }
-.field small { font-size: 11px; }
+.field label, .field legend { font-size: 13px; color: var(--muted); padding: 0; }
+.field small { font-size: 13px; }
 input:not([type='checkbox']):not([type='radio']):not([type='file']), select {
   width: 100%; height: 38px; padding: 0 10px; border-radius: 10px; font-size: 13px;
   border: 1px solid var(--line); background: var(--panel); color: var(--fg);
@@ -373,10 +373,10 @@ input:focus, select:focus { border-color: var(--sage); outline: none; box-shadow
 
 /* Calendar */
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.cal-dow { font-size: 11px; color: var(--muted); text-align: center; padding-bottom: 4px; }
+.cal-dow { font-size: 13px; color: var(--muted); text-align: center; padding-bottom: 4px; }
 .cal-cell { min-height: 52px; border-radius: 10px; background: var(--form); border: 1px solid var(--line); padding: 4px 6px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 3px; }
 .cal-blank { background: transparent; border-color: transparent; }
-.cal-num { width: 100%; font-size: 12px; }
+.cal-num { width: 100%; font-size: 13px; }
 .cal-cell.is-today { border-color: var(--sage); box-shadow: inset 0 0 0 1px var(--sage); }
 .cal-cell.is-pay { background: var(--sage-soft); border-color: var(--sage-line); }
 .cal-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; vertical-align: middle; }
@@ -522,7 +522,7 @@ input, select { transition: border-color 0.15s ease, box-shadow 0.15s ease; font
 /* ===================== Accessibility pass (ui-ux-pro-max) =====================
    No text under 12px, category icons instead of emoji, bigger checkboxes,
    and 44px tap targets on phones. */
-.field label, .field legend, .field small, .cal-dow, small.muted { font-size: 12px; }
+.field label, .field legend, .field small, .cal-dow, small.muted { font-size: 13px; }
 .cat-ico { width: 16px; height: 16px; vertical-align: -3px; color: var(--sage-ink); }
 .ico .cat-ico { width: 18px; height: 18px; vertical-align: 0; }
 .chip .cat-ico { width: 15px; height: 15px; }
@@ -599,7 +599,7 @@ input[type='checkbox'], input[type='radio'] { width: 20px; height: 20px; accent-
 [data-theme='dark'] .add-btn, [data-theme='dark'] .btn-primary, [data-theme='dark'] .btn-soft { box-shadow: none; }
 
 /* Chips and pills: quiet grey */
-.chip, .pill { background: var(--chip); border: 0; color: var(--fg); border-radius: 8px; font-size: 12px; font-weight: 500; }
+.chip, .pill { background: var(--chip); border: 0; color: var(--fg); border-radius: 8px; font-size: 13px; font-weight: 500; }
 .chip { min-height: 30px; padding: 0 10px; }
 .chip.static { display: inline-flex; align-items: center; min-height: 24px; white-space: nowrap; }
 .chip:not(.static):hover { background: var(--lime-soft); }
@@ -677,7 +677,7 @@ input:focus, select:focus { border-color: var(--sage); box-shadow: 0 0 0 3px col
   .nav, [data-theme='dark'] .nav { background: none; border: 0; gap: 2px; flex: none; overflow: visible; }
   .nav-group { display: grid; gap: 2px; }
   .nav-group + .nav-group { margin-top: 14px; }
-  .nav-label { display: block; padding: 0 12px 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .nav-label { display: block; padding: 0 12px 6px; font-size: 13px; font-weight: 500; color: var(--muted); }
   .nav a { padding: 9px 12px; font-size: 14px; }
   .side-card {
     display: grid; gap: 6px; margin-top: auto; padding: 14px; border-radius: 16px;
@@ -693,7 +693,7 @@ input:focus, select:focus { border-color: var(--sage); box-shadow: 0 0 0 3px col
   .avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--lime-soft); color: var(--lime-ink); font-weight: 600; font-size: 14px; flex: none; }
   .me, [data-theme='dark'] .me { display: grid !important; flex: 1; min-width: 0; padding: 0 !important; background: none !important; border: 0 !important; line-height: 1.3; }
   .me b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .me span { font-size: 12px; color: var(--muted); }
+  .me span { font-size: 13px; color: var(--muted); }
   .theme-btn { width: 36px; height: 36px; border-radius: 10px; }
   .main { padding: 24px 32px 48px; }
 }
@@ -756,9 +756,9 @@ input:focus, select:focus { border-color: var(--sage); box-shadow: 0 0 0 3px col
   .side-foot { padding-top: 10px; }
 }
 @media (min-width: 1024px) and (max-height: 880px) { .side-card > span { display: none; } .nav a { min-height: 34px; padding-block: 6px; } }
-small { font-size: max(12px, 0.85em); }
+small { font-size: max(13px, 0.85em); }
 @media (max-width: 600px) { .chip:not(.static) { min-height: 44px; padding-inline: 14px; } }
-.amount small { font-size: max(12px, 0.42em); }
+.amount small { font-size: max(13px, 0.42em); }
 @media (max-width: 480px) {
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .kpi { padding: 16px; gap: 10px; }
@@ -902,3 +902,76 @@ input[type='date'] { min-width: 0; max-width: 100%; }
 .save-error { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; padding: 12px 16px; margin-bottom: 16px; border-radius: 14px; background: var(--rose-bg); color: var(--rose-fg); }
 .save-error p { margin: 0; }
 .save-error b { font-weight: 600; }
+
+/* ===================== Taste layer (design-taste-frontend rules, adapted to an app) =====================
+   One filled button per screen, two button styles, nothing under 13px, reading text at 16px,
+   figures never larger than the page title, no violet, motion on transform only. */
+
+/* --- Type scale --- */
+.banner h1 { font-size: 28px; }
+@media (max-width: 600px) { .banner h1 { font-size: 26px; } }
+.banner-sub, .hz-sub, .empty, .note, .problem p, .side-card > span:not(.side-card-ico) { font-size: 16px; line-height: 1.55; }
+.hz-sub b { font-size: 24px; }
+.value, .kpi-value { font-size: 26px; }
+.value-lg { font-size: 28px; }
+@media (min-width: 1100px) and (max-width: 1299px) { .kpi-value { font-size: 24px; } }
+@media (max-width: 480px) { .kpi-value { font-size: 22px; } }
+/* Labels and meta: 13px at 500, never smaller */
+.cal-num, .day-head { font-size: 13px; }
+label, .field label, .pill, .chip, .chip.static, .cal-dow, dt, .nav-label { font-size: 13px; font-weight: 500; }
+small, .small, .muted.small, .me span, .hz-ends, .foot { font-size: 13px; }
+.amount small { font-size: max(13px, 0.42em); }
+.side-card > span:not(.side-card-ico) { font-size: 13px; }
+
+/* --- Buttons: primary (lime fill) and secondary (white, hairline), one radius, one height --- */
+.btn { min-height: 44px; padding: 0 20px; border-radius: 12px; font-size: 15px; font-weight: 500; border-width: 1px; }
+.btn-sm { min-height: 36px; padding: 0 14px; font-size: 14px; border-radius: 10px; }
+.btn-primary, .btn-lime { background: var(--lime); color: var(--on-lime); border-color: var(--lime); font-weight: 600; }
+.btn-ghost, .btn-line, .btn-soft, .sample-banner .btn, .btn:not(.btn-primary):not(.btn-lime):not(.btn-danger) {
+  background: var(--panel); color: var(--fg); border-color: color-mix(in srgb, var(--fg) 16%, transparent);
+}
+.btn-danger { background: var(--panel); color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+[data-theme='dark'] .btn-danger { color: #ff9a8f; }
+.seg-btns .btn { border-color: transparent; background: transparent; }
+.seg-btns .btn[aria-pressed='true'], .seg-btns .btn.active { background: var(--panel); }
+
+/* Hover and press, the skill's way: fill steps toward the ink and the box rises 1px;
+   press sinks 1px and scales .985. Fine pointer only for the hover; press everywhere. */
+.btn, .add-btn { transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 150ms var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover, .add-btn:hover { transform: translateY(-1px); }
+  .btn-primary:not(:disabled):hover, .btn-lime:hover, .add-btn:hover { background: color-mix(in srgb, var(--lime) 86%, var(--fg)); border-color: color-mix(in srgb, var(--lime) 86%, var(--fg)); }
+  .btn:not(.btn-primary):not(.btn-lime):not(:disabled):hover { background: color-mix(in srgb, var(--panel) 94%, var(--fg)); border-color: color-mix(in srgb, var(--fg) 30%, transparent); }
+}
+.btn:not(:disabled):active, .add-btn:active { transform: translateY(1px) scale(0.985); transition-duration: 90ms; }
+@media (prefers-reduced-motion: reduce) { .btn, .add-btn { transition: background-color 150ms ease, border-color 150ms ease; } .btn:active, .btn:hover, .add-btn:hover, .add-btn:active { transform: none !important; } }
+
+/* --- Links in running text: a faint hairline, an ink line draws in on hover --- */
+p a, .empty a, li a:not(.btn), .banner-sub a {
+  color: var(--fg); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--fg) 25%, transparent);
+  text-decoration-thickness: 1px; text-underline-offset: 3px;
+  background: linear-gradient(currentColor, currentColor) left calc(100% - 0px) / 0 1px no-repeat;
+  transition: background-size 150ms var(--ease), text-decoration-color 150ms var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  p a:hover, .empty a:hover, li a:not(.btn):hover, .banner-sub a:hover { background-size: 100% 1px; text-decoration-color: transparent; }
+}
+
+/* --- No box inside a box: forms sit flat in their card, divided by a hairline --- */
+.card form:not(.bare), [data-theme='dark'] .card form:not(.bare) { background: none; border: 0; border-radius: 0; padding: 0; }
+
+/* --- Never violet: the lilac family becomes slate blue --- */
+:root { --lilac-bg: #e3ebf4; --lilac-fg: #34506f; --lilac-bar: #7f9cbf; }
+[data-theme='dark'] { --lilac-bg: rgba(127, 156, 191, 0.18); --lilac-fg: #b4c9e2; --lilac-bar: #7f9cbf; }
+
+/* --- Menu pill: moves by transform only; its size changes at once --- */
+@media (prefers-reduced-motion: no-preference) {
+  .nav.has-pill .nav-pill { transition: transform 240ms var(--ease); }
+}
+/* Paragraph notes people read are 16px; one small-button radius */
+p.small, p.muted.small, .muted.small:is(p) { font-size: 16px; line-height: 1.55; }
+.btn-sm, .btn-ghost.btn-sm { border-radius: 10px; }
+/* Short pages: rows keep their own height instead of stretching to fill the window */
+.main { align-content: start; }
+/* Phones: every button is a full 44px tap */
+@media (max-width: 600px) { .btn, .btn-sm, .btn-ghost.btn-sm { min-height: 44px; } }

@@ -178,7 +178,7 @@ export default function App() {
             </span>
             <b>{nextPay ? (daysToPay! > 0 ? `Payday in ${daysToPay} day${daysToPay === 1 ? '' : 's'}` : daysToPay === 0 ? 'Payday is today' : 'Payday is late') : 'No payday yet'}</b>
             <span>{nextPay ? `Expected ${niceDate(nextPay.date)}. Record it the day it arrives.` : 'Record a payment and Payday predicts the next one.'}</span>
-            <Link className="btn btn-lime btn-sm" to="/paydays">
+            <Link className="btn btn-line btn-sm" to="/paydays">
               Record a payment
             </Link>
           </div>
