@@ -4,6 +4,7 @@ import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-route
 import { clearAllData, db, defaultSettings, saveSettings } from './db';
 import { SettingsContext } from './hooks';
 import { Icon, Logo } from './components/Icon';
+import { PageError, SaveErrors } from './components/Problems';
 import { predictNextPayday } from './lib/money';
 import { daysBetween, niceDate, today } from './lib/dates';
 import Setup from './pages/Setup';
@@ -67,6 +68,25 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [current]);
 
+  // After you pick another page, move focus to its title so screen readers announce it
+  // and Tab continues from the page, not the menu. Not on the first load.
+  const firstPage = useRef(true);
+  useEffect(() => {
+    if (firstPage.current) {
+      firstPage.current = false;
+      return;
+    }
+    let tries = 0;
+    const focusTitle = () => {
+      const h1 = document.querySelector<HTMLElement>('#main h1');
+      if (h1) {
+        h1.tabIndex = -1;
+        h1.focus({ preventScroll: true });
+      } else if (tries++ < 30) requestAnimationFrame(focusTitle); // lazy pages render a moment later
+    };
+    requestAnimationFrame(focusTitle);
+  }, [location.pathname]);
+
   // The lime pill sits under the current page's link and slides when you pick another page.
   const navRef = useRef<HTMLElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
@@ -100,7 +120,12 @@ export default function App() {
     return () => ro.disconnect();
   }, [location.pathname, shellReady, nav.length]);
 
-  if (settings === undefined) return <div className="loading">Loading…</div>;
+  if (settings === undefined)
+    return (
+      <div className="loading" role="status">
+        Loading…
+      </div>
+    );
   if (!settings || !settings.setupDone) return <Setup existing={settings} />;
 
   const dark = theme === 'dark';
@@ -112,7 +137,15 @@ export default function App() {
   return (
     <SettingsContext.Provider value={settings}>
       <div className="shell">
-        <a className="skip" href="#main">
+        {/* Hash routing would read "#main" as a page, so move focus by hand. */}
+        <a
+          className="skip"
+          href="#main"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById('main')?.focus();
+          }}
+        >
           Skip to content
         </a>
         <header className="side">
@@ -173,7 +206,7 @@ export default function App() {
             </Link>
           </div>
         </header>
-        <main id="main" className="main">
+        <main id="main" className="main" tabIndex={-1}>
           {settings.isSample && (
             <div className="sample-banner" role="status">
               <span>
@@ -191,7 +224,15 @@ export default function App() {
               </button>
             </div>
           )}
-          <Suspense fallback={<div className="loading">Loading…</div>}>
+          <SaveErrors />
+          <PageError resetKey={location.pathname}>
+          <Suspense
+            fallback={
+              <div className="loading" role="status">
+                Loading…
+              </div>
+            }
+          >
             {/* Keyed by page so the cards rise in again each time you open a page */}
             <div className="page" key={location.pathname}>
             <Routes>
@@ -211,6 +252,7 @@ export default function App() {
             </Routes>
             </div>
           </Suspense>
+          </PageError>
           <footer className="foot">Payday is a tracking tool, not financial advice. Your data never leaves this device.</footer>
         </main>
       </div>
