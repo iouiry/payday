@@ -96,7 +96,7 @@ export default function BudgetPage() {
                     <Bar value={a} max={p} tone={over ? 'bad' : a > p * 0.8 ? 'warn' : 'ok'} label={`${categoryLabel(c)} budget used`} />
                     <div className="row-between muted small">
                       <span>{over ? `${money(a - p)} over` : `${money(p - a)} left`}</span>
-                      <DeleteButton label="Remove plan" onDelete={() => db.budgets.delete(c)} />
+                      <DeleteButton label="Remove plan" title={`Remove the ${categoryLabel(c)} plan?`} message="What you spent stays in your log. Only the plan goes." confirmLabel="Remove" onDelete={() => db.budgets.delete(c)} />
                     </div>
                   </>
                 )}

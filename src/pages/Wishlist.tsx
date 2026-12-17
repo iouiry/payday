@@ -72,7 +72,7 @@ function WishCard({ w, left, fresh }: { w: Wish; left: number | null; fresh: boo
               <button type="button" className="btn btn-sm" onClick={() => db.wishes.update(w.id!, { status: 'bought', boughtAt: today() })}>
                 Bought it
               </button>
-              <DeleteButton onDelete={() => db.wishes.delete(w.id!)} />
+              <DeleteButton title={`Delete “${w.name}”?`} message="It goes from your wish list. This can't be undone." onDelete={() => db.wishes.delete(w.id!)} />
             </div>
           </>
         ) : (

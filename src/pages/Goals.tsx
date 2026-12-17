@@ -34,7 +34,7 @@ function GoalCard({ g }: { g: Goal }) {
     <section className="card goal">
       <div className="row-between">
         <h2>{g.name}</h2>
-        <DeleteButton onDelete={() => db.goals.delete(g.id!)} />
+        <DeleteButton title={`Delete “${g.name}”?`} message="The goal and its progress go. This can't be undone." onDelete={() => db.goals.delete(g.id!)} />
       </div>
       <p className="value">
         <Amount value={g.saved} /> <span className="of">/ {money(g.target)}</span>

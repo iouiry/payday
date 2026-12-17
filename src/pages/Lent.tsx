@@ -87,7 +87,7 @@ export default function LentPage() {
       <Bar value={l.repaid} max={l.amount} label={`${l.person} paid back`} />
       <div className="row-between">
         {l.repaid < l.amount ? <Repay loan={l} /> : <span className="ok small">Paid back</span>}
-        <DeleteButton onDelete={() => db.loans.delete(l.id!)} />
+        <DeleteButton title={`Delete the loan to ${l.person}?`} message="It goes from this list, with what was paid back. This can't be undone." onDelete={() => db.loans.delete(l.id!)} />
       </div>
     </li>
   );

@@ -174,7 +174,7 @@ export default function DailyLog() {
                       <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(e.id!)}>
                         Edit
                       </button>
-                      <DeleteButton onDelete={() => db.expenses.delete(e.id!)} />
+                      <DeleteButton title={`Delete “${e.note || categoryLabel(e.category)}”?`} message={`${money(e.amount)} comes off your log. This can't be undone.`} onDelete={() => db.expenses.delete(e.id!)} />
                     </span>
                   </li>
                 ),

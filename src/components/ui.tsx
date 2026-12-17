@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { CATEGORIES } from '../lib/categories';
 import { Icon } from './Icon';
 import { useSettings } from '../hooks';
@@ -103,22 +104,109 @@ export function CategorySelect({ value, onChange, id }: { value: string; onChang
   );
 }
 
-/** A delete button that asks "Sure?" on the first click. */
-export function DeleteButton({ onDelete, label = 'Delete' }: { onDelete: () => void; label?: string }) {
-  const [armed, setArmed] = useState(false);
-  return armed ? (
-    <span className="confirm">
-      <button type="button" className="btn btn-danger btn-sm" onClick={onDelete}>
-        Yes, delete
+/**
+ * An iPhone-style alert in the middle of the screen: a title, one line, Cancel and a red action.
+ * A real modal <dialog>: the page behind can't be reached, Tab stays inside, Escape cancels, and
+ * focus starts on Cancel so Enter never deletes by accident.
+ */
+export function ConfirmDialog({
+  open,
+  title,
+  message,
+  confirmLabel = 'Delete',
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean;
+  title: string;
+  message?: ReactNode;
+  confirmLabel?: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) {
+      d.classList.remove('is-closing');
+      d.showModal();
+    } else if (!open && d.open) d.close();
+  }, [open]);
+
+  // Fade out, then close; a second press while fading does nothing.
+  function leave(then: () => void) {
+    const d = ref.current;
+    if (!d || d.classList.contains('is-closing')) return;
+    d.classList.add('is-closing');
+    window.setTimeout(() => {
+      d.close();
+      then();
+    }, 160);
+  }
+
+  return createPortal(
+    <dialog
+      ref={ref}
+      className="alert"
+      aria-labelledby={`${id}-t`}
+      aria-describedby={message ? `${id}-m` : undefined}
+      onCancel={(e) => {
+        e.preventDefault(); // Escape: fade out like Cancel
+        leave(onCancel);
+      }}
+    >
+      <div className="alert-text">
+        <h2 id={`${id}-t`}>{title}</h2>
+        {message && <p id={`${id}-m`}>{message}</p>}
+      </div>
+      <div className="alert-actions">
+        <button type="button" autoFocus onClick={() => leave(onCancel)}>
+          Cancel
+        </button>
+        <button type="button" className="is-destructive" onClick={() => leave(onConfirm)}>
+          {confirmLabel}
+        </button>
+      </div>
+    </dialog>,
+    document.body,
+  );
+}
+
+/** A delete button that asks in an alert first. */
+export function DeleteButton({
+  onDelete,
+  label = 'Delete',
+  title = 'Delete this?',
+  message = "This can't be undone.",
+  confirmLabel = 'Delete',
+}: {
+  onDelete: () => void;
+  label?: string;
+  title?: string;
+  message?: ReactNode;
+  confirmLabel?: string;
+}) {
+  const [asking, setAsking] = useState(false);
+  return (
+    <>
+      <button type="button" className="btn btn-ghost btn-sm" aria-haspopup="dialog" onClick={() => setAsking(true)}>
+        {label}
       </button>
-      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setArmed(false)}>
-        Keep
-      </button>
-    </span>
-  ) : (
-    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setArmed(true)}>
-      {label}
-    </button>
+      <ConfirmDialog
+        open={asking}
+        title={title}
+        message={message}
+        confirmLabel={confirmLabel}
+        onCancel={() => setAsking(false)}
+        onConfirm={() => {
+          setAsking(false);
+          onDelete();
+        }}
+      />
+    </>
   );
 }
 

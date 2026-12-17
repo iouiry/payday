@@ -116,7 +116,7 @@ export default function IncomePage() {
                     {gap !== null && <small className="muted block">{gap} days after the one before</small>}
                   </span>
                   <strong className="pos">+{money(r.amount)}</strong>
-                  <DeleteButton onDelete={() => db.incomes.delete(r.id!)} />
+                  <DeleteButton title={`Delete the ${money(r.amount)} payment?`} message={`The payment from ${niceDate(r.date)} goes, and Payday's guess of your next payday changes. This can't be undone.`} onDelete={() => db.incomes.delete(r.id!)} />
                 </li>
               );
             })}

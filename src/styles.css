@@ -1445,7 +1445,8 @@ body, [data-theme='dark'] body { background: transparent; }
    A mouse over a glass panel lights it from where the pointer is: a soft glow inside, under the
    text (z-index -1 in the panel's own stacking context), and a bright spot on the rim (a 1px ring,
    masked to the border, so it never sits on text). lib/glassLight.ts sets .is-lit, --mx and --my. */
-:root { --sheen: rgba(255, 255, 255, 0.9); --rim: rgba(255, 255, 255, 1); --rim-glow: rgba(255, 255, 255, 0.9); }
+/* Dark mode only: light mode stays plain glass. */
+:root { --sheen: transparent; --rim: transparent; --rim-glow: transparent; }
 [data-theme='dark'] { --sheen: rgba(255, 255, 255, 0.13); --rim: rgba(255, 255, 255, 0.95); --rim-glow: rgba(255, 255, 255, 0.35); }
 @media (hover: hover) and (pointer: fine) {
   :is(.card:not(.banner):not(.hero), .side, .sample-banner) { isolation: isolate; }
@@ -1475,4 +1476,69 @@ body, [data-theme='dark'] body { background: transparent; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :is(.card:not(.banner):not(.hero), .side, .sample-banner)::before,
   :is(.card:not(.banner):not(.hero), .side, .sample-banner)::after { content: none; }
+}
+
+/* Light mode: no light play on the glass (it looked forced on the bright glass) */
+html:not([data-theme='dark']) :is(.card:not(.banner):not(.hero), .side, .sample-banner)::before,
+html:not([data-theme='dark']) :is(.card:not(.banner):not(.hero), .side, .sample-banner)::after { content: none; }
+
+/* ===================== Alert (confirm before deleting) =====================
+   Shaped like an iPhone alert: a small frosted card in the middle, the page dimmed behind, the
+   question, one line, then Cancel and a red action side by side, split by hairlines.
+   Checked over the worst page behind it: red #b00018 is 5.7:1 or more, #ff8a84 5.3:1 or more. */
+.alert {
+  width: min(300px, calc(100vw - 48px)); max-width: none; padding: 0; margin: auto;
+  border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 22px; overflow: hidden;
+  background: rgba(248, 248, 246, 0.92); color: #161b18;
+  -webkit-backdrop-filter: blur(30px) saturate(170%); backdrop-filter: blur(30px) saturate(170%);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  font-family: inherit; text-align: center;
+}
+.alert::backdrop { background: rgba(20, 22, 21, 0.32); }
+.alert-text { padding: 20px 20px 18px; display: grid; gap: 6px; }
+.alert h2 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.alert p { margin: 0; font-size: 14px; line-height: 1.4; color: #3f4641; }
+.alert-actions { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(0, 0, 0, 0.12); }
+.alert-actions button {
+  min-height: 48px; padding: 10px 12px; border: 0; background: transparent; color: #161b18;
+  font: inherit; font-size: 17px; font-weight: 600; cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.alert-actions button + button { border-left: 1px solid rgba(0, 0, 0, 0.12); }
+.alert-actions .is-destructive { color: #b00018; font-weight: 500; }
+.alert-actions button:active { background: rgba(0, 0, 0, 0.08); }
+@media (hover: hover) and (pointer: fine) { .alert-actions button:hover { background: rgba(0, 0, 0, 0.05); } }
+.alert-actions button:focus-visible { outline: 3px solid var(--sage-ink); outline-offset: -3px; border-radius: 0; }
+
+[data-theme='dark'] .alert {
+  background: rgba(34, 36, 35, 0.92); color: #f4f5f3; border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+[data-theme='dark'] .alert::backdrop { background: rgba(0, 0, 0, 0.55); }
+[data-theme='dark'] .alert p { color: #c3c8c4; }
+[data-theme='dark'] .alert-actions { border-top-color: rgba(255, 255, 255, 0.12); }
+[data-theme='dark'] .alert-actions button { color: #f4f5f3; }
+[data-theme='dark'] .alert-actions button + button { border-left-color: rgba(255, 255, 255, 0.12); }
+[data-theme='dark'] .alert-actions .is-destructive { color: #ff8a84; }
+[data-theme='dark'] .alert-actions button:active { background: rgba(255, 255, 255, 0.1); }
+@media (hover: hover) and (pointer: fine) { [data-theme='dark'] .alert-actions button:hover { background: rgba(255, 255, 255, 0.06); } }
+
+/* In: a small pop from slightly larger, like iPhone. Out: a quick fade. */
+@media (prefers-reduced-motion: no-preference) {
+  .alert[open] { animation: alert-in 260ms var(--ease-arrive) both; }
+  .alert[open]::backdrop { animation: alert-dim 200ms ease-out both; }
+}
+.alert.is-closing { animation: alert-out 160ms ease-in both; }
+.alert.is-closing::backdrop { animation: alert-dim 160ms ease-in reverse both; }
+@keyframes alert-in { from { opacity: 0; transform: scale(1.08); } }
+@keyframes alert-out { to { opacity: 0; transform: scale(0.97); } }
+@keyframes alert-dim { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .alert[open] { animation: alert-dim 150ms ease-out both; }
+  .alert.is-closing { animation: alert-out-fade 150ms ease-in both; }
+}
+@keyframes alert-out-fade { to { opacity: 0; } }
+@media (prefers-reduced-transparency: reduce) {
+  .alert { background: #f8f8f6; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  [data-theme='dark'] .alert { background: #222423; }
 }

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { clearAllData, DATA_TABLES, db, saveSettings } from '../db';
 import { useSettings } from '../hooks';
-import { Card, Field, PageHead, parseAmount } from '../components/ui';
+import { Card, ConfirmDialog, Field, PageHead, parseAmount } from '../components/ui';
 import { CSV_COLUMNS, download, makeBackup, parseBackup, restoreBackup, toCsv } from '../lib/backup';
 import { today } from '../lib/dates';
 import { BACKGROUNDS, shrinkPhoto } from '../lib/backgrounds';
@@ -196,28 +196,21 @@ export default function SettingsPage() {
         )}
       </Card>
       <Card title="Start over" icon="bin">
-        {confirmWipe ? (
-          <div className="btn-row">
-            <span>This deletes everything on this device. It cannot be undone.</span>
-            <button
-              type="button"
-              className="btn btn-danger"
-              onClick={async () => {
-                await clearAllData();
-                await saveSettings({ setupDone: false, isSample: false });
-              }}
-            >
-              Delete everything
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => setConfirmWipe(false)}>
-              Cancel
-            </button>
-          </div>
-        ) : (
-          <button type="button" className="btn btn-ghost" onClick={() => setConfirmWipe(true)}>
-            Delete all my data…
-          </button>
-        )}
+        <button type="button" className="btn btn-ghost" aria-haspopup="dialog" onClick={() => setConfirmWipe(true)}>
+          Delete all my data…
+        </button>
+        <ConfirmDialog
+          open={confirmWipe}
+          title="Delete all your data?"
+          message="Everything on this device goes: expenses, payments, plans, goals and settings. Export a backup first if you might want it back."
+          confirmLabel="Delete everything"
+          onCancel={() => setConfirmWipe(false)}
+          onConfirm={async () => {
+            setConfirmWipe(false);
+            await clearAllData();
+            await saveSettings({ setupDone: false, isSample: false });
+          }}
+        />
       </Card>
       <Card title="About" icon="shield">
         <p className="muted small">

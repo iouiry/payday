@@ -155,7 +155,7 @@ export default function SubscriptionsPage() {
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(b.id!)}>
                     Edit
                   </button>
-                  <DeleteButton onDelete={() => db.bills.delete(b.id!)} />
+                  <DeleteButton title={`Delete “${b.name}”?`} message="It stops showing in your calendar and daily pace. This can't be undone." onDelete={() => db.bills.delete(b.id!)} />
                 </span>
               </li>
             );
