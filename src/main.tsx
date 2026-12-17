@@ -6,8 +6,10 @@ import App from './App';
 import { AppError } from './components/Problems';
 import '@fontsource-variable/plus-jakarta-sans';
 import './styles.css';
+import { startGlassLight } from './lib/glassLight';
 
 registerSW({ immediate: true });
+startGlassLight();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

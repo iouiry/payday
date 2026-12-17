@@ -1366,8 +1366,9 @@ input:not([type='checkbox']):not([type='radio']):not([type='file']):focus, selec
   --glass: rgba(255, 255, 255, 0.7);
 }
 :root[data-bg='photo'][data-theme='dark'] {
-  --scene: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), var(--user-photo) center / cover no-repeat;
+  --scene: linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.65)), var(--user-photo) center / cover no-repeat;
   --glass: rgba(22, 24, 23, 0.58);
+  --sheen: rgba(255, 255, 255, 0.08); /* any photo, even pure white, keeps grey text 4.7:1 under the light */
 }
 
 /* The picker */
@@ -1439,3 +1440,39 @@ body, [data-theme='dark'] body { background: transparent; }
 :root[data-bg='photo'] .banner.card { padding: 16px 20px; }
 :root[data-bg='photo'] :is(.section-title, .page > .empty, .foot) { padding: 10px 16px; width: fit-content; max-width: 100%; }
 :root[data-bg='photo'] .foot { margin: 16px auto 8px; }
+
+/* ===================== Light on the glass =====================
+   A mouse over a glass panel lights it from where the pointer is: a soft glow inside, under the
+   text (z-index -1 in the panel's own stacking context), and a bright spot on the rim (a 1px ring,
+   masked to the border, so it never sits on text). lib/glassLight.ts sets .is-lit, --mx and --my. */
+:root { --sheen: rgba(255, 255, 255, 0.9); --rim: rgba(255, 255, 255, 1); --rim-glow: rgba(255, 255, 255, 0.9); }
+[data-theme='dark'] { --sheen: rgba(255, 255, 255, 0.13); --rim: rgba(255, 255, 255, 0.95); --rim-glow: rgba(255, 255, 255, 0.35); }
+@media (hover: hover) and (pointer: fine) {
+  :is(.card:not(.banner):not(.hero), .side, .sample-banner) { isolation: isolate; }
+  .sample-banner { position: relative; }
+  :is(.card:not(.banner):not(.hero), .side, .sample-banner)::before,
+  :is(.card:not(.banner):not(.hero), .side, .sample-banner)::after {
+    content: ''; position: absolute; pointer-events: none; border-radius: inherit;
+    opacity: 0; transition: opacity 400ms ease;
+  }
+  /* the glow, behind the panel's content */
+  :is(.card:not(.banner):not(.hero), .side, .sample-banner)::before {
+    inset: 0; z-index: -1;
+    background: radial-gradient(circle 320px at var(--mx, 50%) var(--my, 50%), var(--sheen), transparent 72%);
+  }
+  /* the rim catching the light */
+  :is(.card:not(.banner):not(.hero), .side, .sample-banner)::after {
+    inset: -1px; padding: 1.5px; z-index: 1;
+    background: radial-gradient(circle 260px at var(--mx, 50%) var(--my, 50%), var(--rim), var(--rim-glow) 25%, transparent 75%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  :is(.card:not(.banner):not(.hero), .side, .sample-banner).is-lit::before,
+  :is(.card:not(.banner):not(.hero), .side, .sample-banner).is-lit::after { opacity: 1; transition-duration: 200ms; }
+}
+/* Solid or high-contrast glass: no light play */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :is(.card:not(.banner):not(.hero), .side, .sample-banner)::before,
+  :is(.card:not(.banner):not(.hero), .side, .sample-banner)::after { content: none; }
+}
