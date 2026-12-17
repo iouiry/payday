@@ -1,9 +1,75 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { clearAllData, DATA_TABLES, db, saveSettings } from '../db';
 import { useSettings } from '../hooks';
 import { Card, Field, PageHead, parseAmount } from '../components/ui';
 import { CSV_COLUMNS, download, makeBackup, parseBackup, restoreBackup, toCsv } from '../lib/backup';
 import { today } from '../lib/dates';
+import { BACKGROUNDS, shrinkPhoto } from '../lib/backgrounds';
+
+/** Pick what sits behind the glass: a painted preset, or a photo of your own (kept on this device). */
+function BackgroundPicker({ current, photo }: { current: string; photo: string | null }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  async function pick(f: File | undefined) {
+    if (!f) return;
+    setBusy(true);
+    setError('');
+    try {
+      const data = await shrinkPhoto(f, 1920, 0.82);
+      await saveSettings({ background: 'photo', backgroundPhoto: data });
+    } catch {
+      setError('That picture could not be read. Try a JPEG or PNG.');
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  }
+
+  return (
+    <fieldset className="bg-picker">
+      <legend>Background</legend>
+      <p className="muted small">The glass stays; pick what shows through it. Your photo stays on this device.</p>
+      <div className="bg-grid">
+        {BACKGROUNDS.map((b) => (
+          <label key={b.id} className="bg-tile">
+            <input type="radio" name="bg" value={b.id} checked={current === b.id} onChange={() => saveSettings({ background: b.id })} />
+            <span className="bg-swatch" data-swatch={b.id} aria-hidden="true" />
+            <span className="bg-name">{b.label}</span>
+          </label>
+        ))}
+        {photo && (
+          <label className="bg-tile">
+            <input type="radio" name="bg" value="photo" checked={current === 'photo'} onChange={() => saveSettings({ background: 'photo' })} />
+            <span className="bg-swatch" aria-hidden="true" style={{ backgroundImage: `url("${photo}")` }} />
+            <span className="bg-name">Your photo</span>
+          </label>
+        )}
+      </div>
+      <div className="btn-row">
+        <button type="button" className="btn btn-sm" onClick={() => fileRef.current?.click()} disabled={busy}>
+          {busy ? 'Preparing photo…' : photo ? 'Choose another photo' : 'Use my own photo'}
+        </button>
+        {photo && (
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => saveSettings({ backgroundPhoto: null, ...(current === 'photo' ? { background: 'room' } : {}) })}
+          >
+            Remove my photo
+          </button>
+        )}
+        <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => pick(e.target.files?.[0])} />
+      </div>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </fieldset>
+  );
+}
 
 export default function SettingsPage() {
   const s = useSettings();
@@ -102,6 +168,7 @@ export default function SettingsPage() {
         <label className="check">
           <input type="checkbox" checked={s.theme === 'dark'} onChange={(e) => saveSettings({ theme: e.target.checked ? 'dark' : 'light' })} /> Dark mode
         </label>
+        <BackgroundPicker current={s.background ?? 'room'} photo={s.backgroundPhoto ?? null} />
       </Card>
       <Card title="Backup" icon="download">
         <p className="muted small">

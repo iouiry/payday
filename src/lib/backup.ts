@@ -1,6 +1,7 @@
 // Export / import of everything as one JSON file, plus CSV export per table.
 import { DATA_TABLES, db, type DataTable } from '../db';
 import type { Settings } from '../types';
+import { isBackgroundId, isSafePhoto } from './backgrounds';
 
 export const BACKUP_FORMAT = 'payday-backup';
 export const BACKUP_VERSION = 1;
@@ -57,6 +58,10 @@ export async function restoreBackup(b: Backup): Promise<void> {
       // Older backups carry settings for the removed Work hours page; leave them out.
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { hoursEnabled, hoursTarget, hourlyRate, ...settings } = b.settings as Settings & Record<string, unknown>;
+      // A background from a backup must be a known preset and a plain image, or it is dropped.
+      if (!isBackgroundId(settings.background)) delete settings.background;
+      if (settings.backgroundPhoto != null && !isSafePhoto(settings.backgroundPhoto)) settings.backgroundPhoto = null;
+      if (settings.background === 'photo' && !settings.backgroundPhoto) delete settings.background;
       await db.settings.put({ ...settings, id: 'app' });
     }
   });

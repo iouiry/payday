@@ -1295,3 +1295,147 @@ input:not([type='checkbox']):not([type='radio']):not([type='file']):focus, selec
     linear-gradient(180deg, #121312 0%, #0f100f 55%, #15120e 72%, #110e0b 100%);
 }
 [data-theme='dark'] body, [data-theme='dark'] { background-color: #0f100f; }
+
+/* ===================== Backgrounds (Settings → Look) =====================
+   Painted presets, each with a day and a night version. Contrast is checked at each preset's
+   darkest (day) or brightest (night) point under the glass: grey text 6.3:1 or more. A user's
+   photo gets a veil and slightly firmer glass, so any picture keeps text at 4.7:1 or more. */
+:root {
+  --scene-room: var(--scene);
+  --scene-dawn:
+    radial-gradient(40% 45% at 15% 20%, rgba(246, 205, 190, 0.9), rgba(246, 205, 190, 0) 70%),
+    radial-gradient(38% 40% at 85% 35%, rgba(236, 160, 180, 0.55), rgba(236, 160, 180, 0) 70%),
+    radial-gradient(45% 35% at 50% 100%, rgba(247, 228, 180, 0.8), rgba(247, 228, 180, 0) 70%),
+    linear-gradient(180deg, #f5eee9 0%, #ecdcd6 100%);
+  --scene-ocean:
+    radial-gradient(45% 40% at 80% 15%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(40% 40% at 10% 60%, rgba(110, 175, 205, 0.6), rgba(110, 175, 205, 0) 70%),
+    radial-gradient(45% 35% at 70% 95%, rgba(140, 210, 200, 0.55), rgba(140, 210, 200, 0) 70%),
+    linear-gradient(180deg, #e6f0f4 0%, #cfe2ea 100%);
+  --scene-forest:
+    radial-gradient(40% 40% at 75% 12%, rgba(244, 240, 205, 0.9), rgba(244, 240, 205, 0) 70%),
+    radial-gradient(40% 45% at 12% 55%, rgba(130, 180, 120, 0.55), rgba(130, 180, 120, 0) 70%),
+    radial-gradient(45% 35% at 80% 90%, rgba(170, 200, 140, 0.55), rgba(170, 200, 140, 0) 70%),
+    linear-gradient(180deg, #e9efe4 0%, #d5e2cf 100%);
+  --scene-sunset:
+    radial-gradient(45% 40% at 50% 85%, rgba(240, 150, 110, 0.6), rgba(240, 150, 110, 0) 70%),
+    radial-gradient(35% 35% at 85% 30%, rgba(236, 160, 170, 0.5), rgba(236, 160, 170, 0) 70%),
+    radial-gradient(40% 35% at 15% 20%, rgba(248, 222, 160, 0.75), rgba(248, 222, 160, 0) 70%),
+    linear-gradient(180deg, #f7ebe1 0%, #efd2c3 100%);
+  --scene-aurora:
+    radial-gradient(50% 35% at 30% 10%, rgba(120, 200, 170, 0.6), rgba(120, 200, 170, 0) 70%),
+    radial-gradient(40% 40% at 85% 40%, rgba(140, 195, 230, 0.55), rgba(140, 195, 230, 0) 70%),
+    radial-gradient(35% 30% at 20% 85%, rgba(197, 239, 124, 0.4), rgba(197, 239, 124, 0) 70%),
+    linear-gradient(180deg, #ecf3f1 0%, #dfe9ef 100%);
+  --scene-plain: linear-gradient(#ebebe8, #ebebe8);
+}
+[data-theme='dark'] {
+  --scene-dawn:
+    radial-gradient(40% 45% at 15% 20%, rgba(190, 100, 80, 0.45), rgba(190, 100, 80, 0) 70%),
+    radial-gradient(38% 40% at 85% 40%, rgba(170, 80, 110, 0.35), rgba(170, 80, 110, 0) 70%),
+    linear-gradient(180deg, #17110f 0%, #120d0c 100%);
+  --scene-ocean:
+    radial-gradient(45% 45% at 15% 30%, rgba(40, 120, 150, 0.5), rgba(40, 120, 150, 0) 70%),
+    radial-gradient(40% 35% at 80% 85%, rgba(30, 140, 120, 0.35), rgba(30, 140, 120, 0) 70%),
+    linear-gradient(180deg, #0b1418 0%, #08100f 100%);
+  --scene-forest:
+    radial-gradient(45% 45% at 15% 55%, rgba(60, 120, 60, 0.5), rgba(60, 120, 60, 0) 70%),
+    radial-gradient(35% 30% at 80% 15%, rgba(150, 170, 80, 0.22), rgba(150, 170, 80, 0) 70%),
+    linear-gradient(180deg, #0d130e 0%, #0a0f0b 100%);
+  --scene-sunset:
+    radial-gradient(50% 40% at 50% 95%, rgba(220, 110, 50, 0.45), rgba(220, 110, 50, 0) 70%),
+    radial-gradient(35% 35% at 85% 30%, rgba(190, 70, 90, 0.35), rgba(190, 70, 90, 0) 70%),
+    linear-gradient(180deg, #160f0c 0%, #110b09 100%);
+  --scene-aurora:
+    radial-gradient(55% 35% at 30% 8%, rgba(60, 200, 140, 0.4), rgba(60, 200, 140, 0) 70%),
+    radial-gradient(40% 40% at 85% 40%, rgba(60, 140, 200, 0.35), rgba(60, 140, 200, 0) 70%),
+    radial-gradient(35% 30% at 20% 90%, rgba(160, 210, 100, 0.15), rgba(160, 210, 100, 0) 70%),
+    linear-gradient(180deg, #070c10 0%, #060a0d 100%);
+  --scene-plain: linear-gradient(#111211, #111211);
+}
+:root[data-bg='dawn'] { --scene: var(--scene-dawn); }
+:root[data-bg='ocean'] { --scene: var(--scene-ocean); }
+:root[data-bg='forest'] { --scene: var(--scene-forest); }
+:root[data-bg='sunset'] { --scene: var(--scene-sunset); }
+:root[data-bg='aurora'] { --scene: var(--scene-aurora); }
+:root[data-bg='plain'] { --scene: var(--scene-plain); }
+
+/* Your photo: covered, with a veil, and firmer glass on top */
+:root[data-bg='photo'] {
+  --scene: linear-gradient(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.28)), var(--user-photo) center / cover no-repeat;
+  --glass: rgba(255, 255, 255, 0.7);
+}
+:root[data-bg='photo'][data-theme='dark'] {
+  --scene: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), var(--user-photo) center / cover no-repeat;
+  --glass: rgba(22, 24, 23, 0.58);
+}
+
+/* The picker */
+.bg-picker { border: 0; margin: 18px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); min-width: 0; }
+.bg-picker legend { font-size: 15px; font-weight: 600; padding: 0; float: left; width: 100%; margin-bottom: 4px; }
+.bg-picker > p { clear: both; margin: 0 0 12px; }
+.bg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.bg-tile { position: relative; display: grid; gap: 6px; cursor: pointer; }
+.bg-tile input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.bg-swatch {
+  display: block; aspect-ratio: 4 / 3; border-radius: 16px; background-size: cover; background-position: center;
+  border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi), 0 6px 16px -10px rgba(0, 0, 0, 0.4);
+  transition: transform 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+.bg-swatch[data-swatch='room'] { background-image: var(--scene-room); }
+:root[data-bg]:not([data-bg='room']) .bg-swatch[data-swatch='room'] {
+  background-image:
+    radial-gradient(48% 55% at 90% 22%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(30% 34% at 8% 44%, rgba(122, 160, 108, 0.42), rgba(122, 160, 108, 0) 70%),
+    linear-gradient(180deg, #eceae5 0%, #e4e0d9 56%, #d8c6ae 70%, #cbb294 100%);
+}
+:root[data-theme='dark'][data-bg]:not([data-bg='room']) .bg-swatch[data-swatch='room'] {
+  background-image:
+    radial-gradient(32% 42% at 88% 22%, rgba(150, 105, 60, 0.55), rgba(150, 105, 60, 0) 72%),
+    linear-gradient(180deg, #121312 0%, #0f100f 55%, #15120e 72%, #110e0b 100%);
+}
+.bg-swatch[data-swatch='dawn'] { background-image: var(--scene-dawn); }
+.bg-swatch[data-swatch='ocean'] { background-image: var(--scene-ocean); }
+.bg-swatch[data-swatch='forest'] { background-image: var(--scene-forest); }
+.bg-swatch[data-swatch='sunset'] { background-image: var(--scene-sunset); }
+.bg-swatch[data-swatch='aurora'] { background-image: var(--scene-aurora); }
+.bg-swatch[data-swatch='plain'] { background-image: var(--scene-plain); }
+.bg-name { font-size: 13px; font-weight: 500; color: var(--muted); text-align: center; }
+.bg-tile input:checked + .bg-swatch { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--sage-ink); }
+.bg-tile input:checked ~ .bg-name { color: var(--fg); font-weight: 600; }
+.bg-tile input:focus-visible + .bg-swatch { outline: 3px solid var(--sage-ink); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .bg-tile:hover .bg-swatch { transform: translateY(-2px); } }
+.bg-tile:active .bg-swatch { transform: scale(0.97); }
+
+/* The room must sit between the page colour and the content: the colour lives on <html>,
+   <body> stays clear (a solid body would paint over the room in dark mode). */
+html { background-color: #e4e0d9; }
+html[data-theme='dark'] { background-color: #0f100f; }
+body, [data-theme='dark'] body { background: transparent; }
+
+/* Page switch, glass-safe: a fading or blurred container switches off its children's backdrop
+   blur, so the wrapper stays still and each glass panel animates itself. */
+.page[data-dir] { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .page[data-dir='down'] :is(.card, .sample-banner) { animation: page-down 420ms var(--ease-arrive) both; }
+  .page[data-dir='up'] :is(.card, .sample-banner) { animation: page-up 420ms var(--ease-arrive) both; }
+  .page[data-dir='same'] :is(.card, .sample-banner) { animation: page-same 300ms var(--ease-arrive) both; }
+  .page[data-dir] .card .card { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page > * { animation: none; }
+  .page :is(.card, .sample-banner) { animation: ok-fade 0.2s ease-out; }
+}
+
+/* Photo backgrounds: any text that sits on the page itself (title, notes, footer) gets glass
+   under it, since a photo can be busy anywhere. */
+:root[data-bg='photo'] :is(.banner.card, .section-title, .page > .empty, .foot) {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
+  border-radius: 24px;
+}
+:root[data-bg='photo'] .banner.card { padding: 16px 20px; }
+:root[data-bg='photo'] :is(.section-title, .page > .empty, .foot) { padding: 10px 16px; width: fit-content; max-width: 100%; }
+:root[data-bg='photo'] .foot { margin: 16px auto 8px; }

@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { clearAllData, db, defaultSettings, saveSettings } from './db';
+import { isBackgroundId, isSafePhoto } from './lib/backgrounds';
 import { SettingsContext } from './hooks';
 import { Icon, Logo } from './components/Icon';
 import { PageError, SaveErrors } from './components/Problems';
@@ -47,6 +48,16 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0e1310' : '#f6f8f5');
   }, [theme]);
+
+  // The background behind the glass: a painted preset, or the user's own photo.
+  const bg = settings?.background === 'photo' && isSafePhoto(settings.backgroundPhoto) ? 'photo' : isBackgroundId(settings?.background) && settings?.background !== 'photo' ? settings.background : 'room';
+  const photo = bg === 'photo' ? settings?.backgroundPhoto : null;
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.bg = bg;
+    if (photo) root.style.setProperty('--user-photo', `url("${photo}")`);
+    else root.style.removeProperty('--user-photo');
+  }, [bg, photo]);
 
   const themeBtn = useRef<HTMLButtonElement>(null);
   function toggleTheme(dark: boolean) {

@@ -15,6 +15,8 @@ export interface Settings {
   startingBalance: number; // money they had on startingDate
   startingDate: string;
   theme: 'light' | 'dark';
+  background?: string; // a preset id from lib/backgrounds, or 'photo'
+  backgroundPhoto?: string | null; // the user's own picture, as a small JPEG data URL
   isSample: boolean; // true while the sample data is loaded
 }
 

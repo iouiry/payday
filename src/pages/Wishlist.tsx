@@ -3,23 +3,13 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../db';
 import { confirmSubmit } from '../lib/confirm';
+import { shrinkPhoto } from '../lib/backgrounds';
 import { CategoryIcon } from '../components/Icon';
 import { useAll, useMoney } from '../hooks';
 import type { Wish } from '../types';
 import { Card, DeleteButton, Empty, Field, PageHead, parseAmount } from '../components/ui';
 import { niceDate, today } from '../lib/dates';
 import { currentIncome, round2 } from '../lib/money';
-
-/** Shrink a photo to at most 640 px and store it as a JPEG data URL (it stays on the device). */
-async function shrinkPhoto(file: File): Promise<string> {
-  const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, 640 / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas');
-  c.width = Math.round(bmp.width * scale);
-  c.height = Math.round(bmp.height * scale);
-  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', 0.8);
-}
 
 function WishCard({ w, left, fresh }: { w: Wish; left: number | null; fresh: boolean }) {
   const money = useMoney();
