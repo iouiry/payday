@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState, type FormEvent } from 'react';
 import { db } from '../db';
+import { confirmSubmit } from '../lib/confirm';
 import { useMoney } from '../hooks';
 import type { Goal } from '../types';
 import { Amount, Bar, Card, DeleteButton, Empty, Field, PageHead, parseAmount } from '../components/ui';
@@ -72,6 +73,7 @@ export default function GoalsPage() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
     const t = parseAmount(target);
     if (!name.trim() || Number.isNaN(t) || t <= 0) {
       setError('Give the goal a name and a target amount.');
@@ -79,6 +81,7 @@ export default function GoalsPage() {
     }
     setError('');
     await db.goals.add({ name: name.trim(), target: t, saved: 0, targetDate: date });
+    confirmSubmit(form);
     setName('');
     setTarget('');
     setDate('');

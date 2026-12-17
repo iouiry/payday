@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useRef, useState, type FormEvent } from 'react';
 import { db } from '../db';
+import { confirmSubmit } from '../lib/confirm';
 import { useMoney, useSettings } from '../hooks';
 import { Card, DeleteButton, Empty, Field, PageHead, parseAmount } from '../components/ui';
 import { daysBetween, niceDate, today } from '../lib/dates';
@@ -25,6 +26,7 @@ export default function IncomePage() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
     const a = parseAmount(amount);
     if (Number.isNaN(a) || a <= 0) {
       setError('Type the amount as a number, like 1800.');
@@ -32,6 +34,7 @@ export default function IncomePage() {
     }
     setError('');
     await db.incomes.add({ amount: a, date, note: note.trim() });
+    confirmSubmit(form);
     setSaved(`Recorded ${money(a)} on ${niceDate(date)}.`);
     setNote('');
     coinBurst(submitRef.current);

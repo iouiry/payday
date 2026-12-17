@@ -1,7 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useRef, useState, type FormEvent } from 'react';
 import { db } from '../db';
+import { confirmSubmit } from '../lib/confirm';
 import { CategoryIcon } from '../components/Icon';
+import { Rolling } from '../components/Rolling';
 import { useMoney } from '../hooks';
 import type { Expense } from '../types';
 import { CategorySelect, Card, DeleteButton, Empty, Field, PageHead, parseAmount } from '../components/ui';
@@ -35,8 +37,12 @@ function ExpenseForm({ initial, onDone, submitLabel }: { initial?: Expense; onDo
     return [...count.values()].sort((a, b) => b.n - a.n).slice(0, 6);
   }, [initial]);
 
+  const live = parseAmount(amount);
+  const liveLabel = !initial && !Number.isNaN(live) && live > 0 ? money(live) : '';
+
   async function submit(e: FormEvent) {
     e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
     const a = parseAmount(amount);
     if (Number.isNaN(a) || a <= 0) {
       setError('Type the amount as a number, like 12 or 12.50.');
@@ -52,6 +58,7 @@ function ExpenseForm({ initial, onDone, submitLabel }: { initial?: Expense; onDo
     } else {
       await db.expenses.add({ amount: a, note: note.trim(), category, date, createdAt: new Date().toISOString() });
       setSaved(`Added ${money(a)} · ${categoryLabel(category)}`);
+      confirmSubmit(form);
       setAmount('');
       setNote('');
       amountRef.current?.focus();
@@ -102,6 +109,12 @@ function ExpenseForm({ initial, onDone, submitLabel }: { initial?: Expense; onDo
       <div className="form-actions">
         <button type="submit" className={`btn btn-primary ${initial ? "" : "btn-plus"}`}>
           {submitLabel}
+          {liveLabel && ' '}
+          {liveLabel && (
+            <span className="btn-amount">
+              <Rolling text={liveLabel} />
+            </span>
+          )}
         </button>
         {onDone && initial && (
           <button type="button" className="btn btn-ghost" onClick={onDone}>

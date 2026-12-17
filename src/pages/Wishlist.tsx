@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../db';
+import { confirmSubmit } from '../lib/confirm';
 import { CategoryIcon } from '../components/Icon';
 import { useAll, useMoney } from '../hooks';
 import type { Wish } from '../types';
@@ -119,6 +120,7 @@ export default function WishlistPage() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
     const p = parseAmount(price);
     if (!name.trim() || Number.isNaN(p) || p <= 0) {
       setError('Give it a name and an expected price.');
@@ -126,6 +128,7 @@ export default function WishlistPage() {
     }
     setError('');
     const id = await db.wishes.add({ name: name.trim(), price: p, saved: 0, photo, status: 'want', addedAt: today(), boughtAt: null });
+    confirmSubmit(form);
     setFreshId(id as number);
     setName('');
     setPrice('');

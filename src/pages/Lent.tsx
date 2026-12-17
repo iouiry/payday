@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState, type FormEvent } from 'react';
 import { db } from '../db';
+import { confirmSubmit } from '../lib/confirm';
 import { useMoney } from '../hooks';
 import type { Loan } from '../types';
 import { Amount, Bar, Card, DeleteButton, Empty, Field, PageHead, parseAmount, Stat } from '../components/ui';
@@ -59,6 +60,7 @@ export default function LentPage() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
     const a = parseAmount(amount);
     if (!person.trim() || Number.isNaN(a) || a <= 0) {
       setError('Who, and how much?');
@@ -66,6 +68,7 @@ export default function LentPage() {
     }
     setError('');
     await db.loans.add({ person: person.trim(), amount: a, repaid: 0, date, note: note.trim() });
+    confirmSubmit(form);
     setPerson('');
     setAmount('');
     setNote('');

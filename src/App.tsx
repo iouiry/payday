@@ -63,6 +63,13 @@ export default function App() {
 
   const nav = NAV;
   const current = nav.find((n) => n.to === location.pathname);
+  // Which way the new page arrives: from below when you go down the menu, from above when you go up.
+  const pageIndex = nav.findIndex((n) => n.to === location.pathname);
+  const lastIndex = useRef(pageIndex);
+  const pageDir = pageIndex === lastIndex.current || pageIndex < 0 || lastIndex.current < 0 ? 'same' : pageIndex > lastIndex.current ? 'down' : 'up';
+  useEffect(() => {
+    lastIndex.current = pageIndex;
+  }, [pageIndex]);
   useEffect(() => {
     document.title = current && current.to !== '/' ? `${current.label} · Payday` : 'Payday';
     window.scrollTo(0, 0);
@@ -234,7 +241,7 @@ export default function App() {
             }
           >
             {/* Keyed by page so the cards rise in again each time you open a page */}
-            <div className="page" key={location.pathname}>
+            <div className="page" key={location.pathname} data-dir={pageDir}>
             <Routes>
               <Route path="/" element={<Overview />} />
               <Route path="/paydays" element={<IncomePage />} />

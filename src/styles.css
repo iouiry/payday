@@ -1062,3 +1062,82 @@ p.small, p.muted.small, .muted.small:is(p) { font-size: 16px; line-height: 1.55;
   .wish-form { grid-template-columns: 1.6fr 1fr auto auto; }
   @supports (grid-template-rows: subgrid) { .wish-form .form-actions { grid-row: 2; grid-column: 4; align-self: start; } }
 }
+
+/* ===================== Motion pass (Impeccable animate playbook) =====================
+   Focal moment: logging an expense. The amount rolls onto the Add button as you type, the button
+   turns into a tick when it saves, and the new row unfolds into the list.
+   Continuity: pages arrive from the direction you moved in the menu; calendar months glide sideways.
+   Arrivals use an exponential ease-out; nothing bounces. Exits are instant (the next view replaces it). */
+:root { --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* --- Page switch: rises out of a soft blur, from the side you came from --- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes page-down { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } }
+  @keyframes page-up { from { opacity: 0; transform: translateY(-16px); filter: blur(6px); } }
+  @keyframes page-same { from { opacity: 0; filter: blur(4px); } }
+  .page[data-dir='down'] { animation: page-down 420ms var(--ease-arrive) both; }
+  .page[data-dir='up'] { animation: page-up 420ms var(--ease-arrive) both; }
+  .page[data-dir='same'] { animation: page-same 300ms var(--ease-arrive) both; }
+}
+
+/* --- Save tick: the label steps back, a tick draws in, then the label returns --- */
+.btn[type='submit'] { position: relative; }
+.btn.is-done { color: transparent !important; pointer-events: none; }
+.btn.is-done::before { opacity: 0; }
+.btn.is-done::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 13px; margin: -9px 0 0 -4px;
+  border: solid var(--on-lime); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
+}
+.btn.is-done:not(.btn-primary):not(.btn-lime)::after { border-color: var(--fg); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes tick-in { 0% { opacity: 0; transform: rotate(45deg) scale(0.4); } 60% { opacity: 1; } 100% { opacity: 1; transform: rotate(45deg) scale(1); } }
+  @keyframes tick-out { to { opacity: 0; transform: rotate(45deg) scale(0.8); } }
+  @keyframes done-flash { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lime) 70%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+  .btn.is-done { animation: done-flash 600ms var(--ease-arrive); }
+  .btn.is-done::after { animation: tick-in 320ms var(--ease-arrive) both, tick-out 160ms ease-in 900ms both; }
+  .btn[type='submit'] { transition: color 160ms ease, background-color 150ms var(--ease), border-color 150ms var(--ease), transform 150ms var(--ease); }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes tick-fade { from { opacity: 0; } }
+  .btn.is-done::after { animation: tick-fade 150ms ease; }
+}
+
+/* --- Typing an amount: it rolls onto the Add button, digit by digit --- */
+.btn-amount { display: inline-flex; margin-left: 2px; font-variant-numeric: tabular-nums; }
+.btn-amount .roll-d, .btn-amount .roll-strip > span { height: 1.25em; line-height: 1.25em; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes amount-in { from { opacity: 0; transform: translateX(-4px); filter: blur(3px); } }
+  .btn-amount { animation: amount-in 260ms var(--ease-arrive); }
+  .btn-amount .roll-strip { transition: transform 360ms var(--ease-arrive); }
+  /* A digit that just appeared slides up from below instead of popping */
+  @keyframes digit-up { from { transform: translateY(60%); opacity: 0; } }
+  .btn-amount .roll-d { animation: digit-up 240ms var(--ease-arrive); }
+}
+
+/* --- Fields answer focus: the ring grows out of the border --- */
+@media (prefers-reduced-motion: no-preference) {
+  input:not([type='checkbox']):not([type='radio']):not([type='file']), select, textarea {
+    transition: border-color 150ms ease, box-shadow 220ms var(--ease-arrive), background-color 150ms ease;
+  }
+}
+input:not([type='checkbox']):not([type='radio']):not([type='file']):focus, select:focus, textarea:focus {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sage-ink) 16%, transparent);
+}
+
+/* --- A new log row unfolds from the top edge, then its glow fades --- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes row-unfold { from { clip-path: inset(0 0 100% 0 round 12px); transform: translateY(-8px); opacity: 0.3; } }
+  .list-row.just-added { animation: row-unfold 460ms var(--ease-arrive), landed 1.6s ease-out both; }
+}
+
+/* --- Calendar: the month glides in from the side you clicked toward --- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes cal-next { from { opacity: 0; transform: translateX(28px); filter: blur(4px); } }
+  @keyframes cal-prev { from { opacity: 0; transform: translateX(-28px); filter: blur(4px); } }
+  .cal[data-slide='next'] { animation: cal-next 380ms var(--ease-arrive); }
+  .cal[data-slide='prev'] { animation: cal-prev 380ms var(--ease-arrive); }
+  .card:has(> .cal) { overflow: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cal[data-slide='next'], .cal[data-slide='prev'] { animation: fade-in 200ms ease; }
+}

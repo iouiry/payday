@@ -17,7 +17,13 @@ export default function CalendarPage() {
   const s = useSettings();
   const money = useMoney();
   const { ready, bills, incomes } = useAll();
-  const [month, setMonth] = useState(today().slice(0, 7) + '-01');
+  const [month, setMonthRaw] = useState(today().slice(0, 7) + '-01');
+  const [slide, setSlide] = useState<'next' | 'prev' | 'same'>('same');
+  // The month glides in from the side you clicked toward.
+  const setMonth = (to: string) => {
+    setSlide(to > month ? 'next' : to < month ? 'prev' : 'same');
+    setMonthRaw(to);
+  };
   if (!ready) return null;
 
   const first = month;
@@ -62,7 +68,7 @@ export default function CalendarPage() {
           </div>
         }
       >
-        <div className="cal" role="grid" aria-label={`Calendar for ${monthLabel(first.slice(0, 7))}`}>
+        <div className="cal" key={month} data-slide={slide} role="grid" aria-label={`Calendar for ${monthLabel(first.slice(0, 7))}`}>
           {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
             <div key={d} className="cal-dow" role="columnheader">
               {d}

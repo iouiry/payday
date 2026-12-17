@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState, type FormEvent } from 'react';
 import { db } from '../db';
+import { confirmSubmit } from '../lib/confirm';
 import { CategoryIcon } from '../components/Icon';
 import { useMoney } from '../hooks';
 import type { Bill, Cycle } from '../types';
@@ -21,6 +22,7 @@ function BillForm({ initial, onDone }: { initial?: Bill; onDone?: () => void }) 
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
     const a = parseAmount(amount);
     if (!name.trim() || Number.isNaN(a) || a <= 0 || !nextDate) {
       setError('Fill in a name, an amount and the next charge date.');
@@ -31,6 +33,7 @@ function BillForm({ initial, onDone }: { initial?: Bill; onDone?: () => void }) 
     if (initial?.id) await db.bills.update(initial.id, row);
     else {
       await db.bills.add(row);
+      confirmSubmit(form);
       setName('');
       setAmount('');
     }
