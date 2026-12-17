@@ -1275,3 +1275,23 @@ input:not([type='checkbox']):not([type='radio']):not([type='file']):focus, selec
     linear-gradient(180deg, #5a5955 0%, #4d4b47 52%, #3d342b 70%, #2d251d 100%);
 }
 [data-theme='dark'] body, [data-theme='dark'] { background-color: #4d4b47; }
+/* Dark mode, darker: a night room (near-black, a warm lamp and a little lime light in the corners)
+   behind deep smoked glass. The glow still shows through the blur, so the glass reads as glass.
+   Contrast at the lamp's brightest point: white text 12.7:1, grey text 6.7:1. */
+[data-theme='dark'] {
+  --glass: rgba(22, 24, 23, 0.58);
+  --glass-hi: rgba(255, 255, 255, 0.12);
+  --glass-line: rgba(255, 255, 255, 0.09);
+  --glass-shadow: 0 1px 1px rgba(0, 0, 0, 0.4), 0 30px 70px -28px rgba(0, 0, 0, 0.9);
+  --fill: rgba(255, 255, 255, 0.06);
+  --fill-strong: rgba(255, 255, 255, 0.13);
+  --form: rgba(0, 0, 0, 0.28);
+  --muted: #b0b6b1;
+  --scene:
+    radial-gradient(32% 42% at 88% 22%, rgba(150, 105, 60, 0.55), rgba(150, 105, 60, 0) 72%),
+    radial-gradient(30% 36% at 6% 50%, rgba(70, 110, 55, 0.4), rgba(70, 110, 55, 0) 70%),
+    radial-gradient(38% 26% at 50% 0%, rgba(160, 210, 100, 0.14), rgba(160, 210, 100, 0) 70%),
+    radial-gradient(50% 24% at 35% 100%, rgba(90, 64, 40, 0.45), rgba(90, 64, 40, 0) 70%),
+    linear-gradient(180deg, #121312 0%, #0f100f 55%, #15120e 72%, #110e0b 100%);
+}
+[data-theme='dark'] body, [data-theme='dark'] { background-color: #0f100f; }
